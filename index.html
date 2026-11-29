@@ -3,6 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10273f">
 <title>Bosscode Shop Tracker</title>
+<!-- ===== FIREBASE 0: Firebase ki library (internet se load hoti hai) ===== -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
 :root{--ink:#10273f;--brand:#0e7c86;--bg:#f2f5f7;--card:#fff;--mut:#5d6b78;--ln:#dde3e8;--r:#c62828;--y:#e0a100;--g:#2e7d32;--b:#1976d2;--x:#8a949c;--o:#ef6c00}
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
@@ -36,7 +40,7 @@ details{margin-top:12px;border:1px dashed var(--ln);border-radius:10px;padding:8
 .tl{border-left:3px solid var(--ln);margin-left:6px;padding-left:14px}.tl>div{margin-bottom:14px;font-size:14px}.tl small{color:var(--mut)}
 .bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.bar i{display:block;height:14px;background:var(--brand);border-radius:4px;min-width:2px}.bar b{width:130px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pic{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:10px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;max-width:92vw;text-align:center}
 .empty{text-align:center;color:var(--mut);padding:26px 10px;border:2px dashed var(--ln);border-radius:12px}
 .login{max-width:360px;margin:12vh auto;padding:24px}.login h1{font-size:30px;margin:0}.login h1 i{font-style:normal;color:var(--brand)}
 .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;gap:14px;font-size:14px;margin:8px 0}.chk label{margin:0;font-weight:500;color:var(--ink)}
@@ -45,14 +49,20 @@ details{margin-top:12px;border:1px dashed var(--ln);border-radius:10px;padding:8
 </style></head><body>
 <div id="app"></div><div id="modal"></div>
 <script>
-const K='bosscode_tracker_v2';
+/* ===== FIREBASE 1: Config aur connection ===== */
+const firebaseConfig={apiKey:"AIzaSyA6qnLUdRYhaKEbwFT_EGhLIlYJyhw8qBo",authDomain:"bosscode-shop-tracker.firebaseapp.com",projectId:"bosscode-shop-tracker",storageBucket:"bosscode-shop-tracker.firebasestorage.app",messagingSenderId:"921773484537",appId:"1:921773484537:web:e73c824a8cd121977e3528"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const ADMIN_EMAIL='imbarii85@gmail.com'; // admin ki email. Firestore rules mein bhi yehi email hai
+
 const ASK={'Kal':1,'2 din':2,'3 din':3,'1 hafta':7,'Khud bata de ga':7,'WhatsApp par details bheje ga':1};
 const TYPES=['Bridal','Party wear','Boutique','Mobile','General','Dosri'],PRODS=['POS','Rental (kiraya) system','ERP','Website','Dosri'],LV=['Hot','Warm','Cold'];
 const OUT=['Phone utha, baat hui','Phone nahi uthaya','Masroof, baad mein call karein','Ghalat number'],REAS=['Qeemat zyada hai','Zaroorat nahi','Dosra system istemal karein ge','Malik mojood nahi','Dosri'];
-let D=JSON.parse(localStorage.getItem(K)||'null')||{users:[{u:'admin',p:'bosscode123',role:'admin',name:'Barii'}],stale:7,seq:0,shops:[],
-statuses:[{n:'Nayi Visit',c:'b'},{n:'Dilchaspi hai',c:'b'},{n:'Soch kar bataein ge',c:'y'},{n:'WhatsApp par details mangi',c:'y'},{n:'Razi ho gaye',c:'g',x:1},{n:'Dilchaspi nahi',c:'r',x:1},{n:'Call nahi uthai',c:'o'}]};
-let me=JSON.parse(sessionStorage.getItem('bc_me')||'null'),view='home',cur=null,F={q:'',st:'',lv:'',ar:'',od:false,td:false};
-const $=s=>document.querySelector(s),v=i=>document.getElementById(i).value,save=()=>localStorage.setItem(K,JSON.stringify(D));
+const DEF_ST=[{n:'Nayi Visit',c:'b'},{n:'Dilchaspi hai',c:'b'},{n:'Soch kar bataein ge',c:'y'},{n:'WhatsApp par details mangi',c:'y'},{n:'Razi ho gaye',c:'g',x:1},{n:'Dilchaspi nahi',c:'r',x:1},{n:'Call nahi uthai',c:'o'}];
+// D ab sirf memory ki copy hai. Asal data Firebase (cloud) mein hai
+let D={users:[],stale:7,shops:[],statuses:DEF_ST.map(x=>({...x}))};
+let me=null,ready=false,saving=false,unsubs=[],view='home',cur=null,F={q:'',st:'',lv:'',ar:'',od:false,td:false};
+const $=s=>document.querySelector(s),v=i=>document.getElementById(i).value;
 const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const td=()=>ymd(new Date()),diff=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
@@ -67,17 +77,48 @@ function urg(s){if(closed(s))return{c:'x',t:'Band'};const d=s.next?diff(s.next,t
  if(d!==null&&d<0)return{c:'r',t:'Overdue: '+(-d)+' din'};if(d===0)return{c:'y',t:'Aaj call karein'};
  if(!s.calls.length)return{c:'b',t:'Nayi - abhi call nahi gayi'};if(d>0)return{c:'g',t:d+' din baad'};return{c:'b',t:'Follow-up ki tareekh nahi'}}
 const stale=s=>!closed(s)&&lastAct(s)&&diff(td(),lastAct(s))>D.stale;
-const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2400)};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
 function modal(h){const m=$('#modal');m.innerHTML=h?'<div class="sheet"><button class="x" onclick="modal()">&times;</button>'+h+'</div>':'';m.style.display=h?'flex':'none'}
 const I=(id,l,val,t,ph)=>`<label>${l}<input id="${id}" type="${t||'text'}" value="${e(val)}" placeholder="${ph||''}"></label>`;
 const S=(id,l,o,val,oc)=>`<label>${l}<select id="${id}" ${oc?'onchange="'+oc+'"':''}>${o.map(x=>`<option ${x==val?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;
 const T=(id,l,val)=>`<label>${l}<textarea id="${id}">${e(val)}</textarea></label>`;
 function go(x,id){view=x;if(id)cur=id;render();scrollTo(0,0)}
 
-/* ---------- Login ---------- */
-function loginView(){return`<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Dukan Visit aur Follow-up Tracker</p>${I('lu','Username (naam)')}${I('lp','Password','','password')}<button class="btn w" onclick="doLogin()">Login karein</button><p style="font-size:13px;color:var(--mut)">Pehli dafa: admin / bosscode123. Isay Settings mein badal lein.</p></div>`}
-function doLogin(){const u=D.users.find(x=>x.u==v('lu').trim()&&x.p==v('lp'));if(!u)return toast('Username ya password ghalat hai');me=u;sessionStorage.setItem('bc_me',JSON.stringify(u));render()}
-function logout(){me=null;sessionStorage.removeItem('bc_me');render()}
+/* ===== FIREBASE 2: Cloud mein save karne ke helper ===== */
+const clean=o=>JSON.parse(JSON.stringify(o));                       // undefined hata deta hai (Firestore ko pasand nahi)
+const norm=s=>{s.visits=s.visits||[];s.calls=s.calls||[];return s};
+const persist=s=>db.collection('shops').doc(s.id).set(clean(s)).catch(er=>toast('Save nahi hua ('+(er.code||er.message)+')')); // ek dukan save
+const saveSet=()=>db.doc('settings/main').set({statuses:D.statuses,stale:D.stale},{merge:true}).catch(er=>toast('Save nahi hua ('+(er.code||er.message)+')')); // statuses aur settings save
+const reserveIds=n=>{const ref=db.doc('settings/main');return db.runTransaction(async t=>{const d=await t.get(ref);const s=(d.exists&&d.data().seq)||0;t.set(ref,{seq:s+n},{merge:true});return s})}; // naye IDs (S-001...) ka counter
+const nextId=async()=>'S-'+String((await reserveIds(1))+1).padStart(3,'0');
+const batchSet=async arr=>{for(let i=0;i<arr.length;i+=400){const b=db.batch();arr.slice(i,i+400).forEach(s=>b.set(db.collection('shops').doc(s.id),clean(norm(s))));await b.commit()}};
+
+/* ===== FIREBASE 3: Login (email + password) ===== */
+function loginView(){return`<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Dukan Visit aur Follow-up Tracker</p>${I('lu','Email','','email')}${I('lp','Password','','password')}<button class="btn w" onclick="doLogin()">Login karein</button><button class="btn g2 w" onclick="resetPw()">Password bhool gaye?</button></div>`}
+async function doLogin(){const em=v('lu').trim(),pw=v('lp');if(!em||!pw)return toast('Email aur password likhein');
+ try{await auth.signInWithEmailAndPassword(em,pw)}catch(er){toast('Email ya password ghalat hai')}}
+async function resetPw(){const em=v('lu').trim();if(!em)return toast('Pehle apni email likhein');
+ try{await auth.sendPasswordResetEmail(em);toast('Password badalne ka link email par bhej diya')}catch(er){toast('Email nahi bheji ja saki')}}
+function logout(){auth.signOut()}
+
+/* ===== FIREBASE 4: Live data (kisi bhi device par badlav foran nazar aata hai) ===== */
+function softRender(){const a=document.activeElement;if(me&&a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&$('#app').contains(a))return;render()}
+function startListeners(){
+ unsubs.push(db.collection('shops').onSnapshot(sn=>{D.shops=sn.docs.map(d=>norm(d.data()));softRender()},er=>toast('Data load nahi hua ('+er.code+')')));
+ unsubs.push(db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){const x=sn.data();if(x.statuses)D.statuses=x.statuses;if(x.stale)D.stale=x.stale}else if(me.role=='admin')db.doc('settings/main').set({statuses:DEF_ST,stale:7,seq:0},{merge:true});softRender()}));
+ unsubs.push(db.collection('users').onSnapshot(sn=>{D.users=sn.docs.map(d=>({...d.data(),uid:d.id}));softRender()}));
+}
+auth.onAuthStateChanged(async u=>{
+ unsubs.forEach(f=>f());unsubs=[];
+ if(!u){me=null;D.shops=[];D.users=[];ready=true;render();return}
+ try{
+  const ref=db.doc('users/'+u.uid),sn=await ref.get();let prof;
+  if(sn.exists)prof=sn.data();
+  else if((u.email||'').toLowerCase()==ADMIN_EMAIL){prof={name:'Barii',email:u.email,role:'admin'};await ref.set(prof)}
+  else{await auth.signOut();toast('Is account ko access nahi mila. Admin se kahein ke aap ko staff mein shamil karein.');return}
+  me={...prof,uid:u.uid};ready=true;startListeners();render()
+ }catch(er){toast('Login mein masla ('+(er.code||er.message)+')');await auth.signOut()}
+});
 
 /* ---------- Rows ---------- */
 function row(s){const u=urg(s);return`<div class="row ${u.c}" onclick="go('shop','${s.id}')"><div class="t"><span>${e(s.name)}</span><span class="bd ${u.c}">${u.t}</span></div>
@@ -102,14 +143,14 @@ function filtered(){const q=F.q.toLowerCase();return vis().filter(s=>{
  if(F.od&&urg(s).c!='r')return false;if(F.td&&urg(s).c!='y')return false;return true}).sort((a,b)=>closed(a)-closed(b)||byNext(a,b))}
 function shops(){const ar=[...new Set(D.shops.map(s=>s.area).filter(Boolean))];
  return`<h2>Tamam dukanein</h2><input placeholder="Naam, malik, phone, tag ya area se talash karein" value="${e(F.q)}" oninput="F.q=this.value;$('#list').innerHTML=listH()">
-<div class="filters">${S('fs','Status',['']. concat(D.statuses.map(x=>x.n)),F.st,"F.st=this.value;render()")}${S('fl','Dilchaspi (Interest)',['',...LV],F.lv,"F.lv=this.value;render()")}${S('fa','Area',['',...ar],F.ar,"F.ar=this.value;render()")}</div>
+<div class="filters">${S('fs','Status',[''].concat(D.statuses.map(x=>x.n)),F.st,"F.st=this.value;render()")}${S('fl','Dilchaspi (Interest)',['',...LV],F.lv,"F.lv=this.value;render()")}${S('fa','Area',['',...ar],F.ar,"F.ar=this.value;render()")}</div>
 <div class="chk"><label><input type="checkbox" ${F.od?'checked':''} onchange="F.od=this.checked;render()">Sirf overdue</label><label><input type="checkbox" ${F.td?'checked':''} onchange="F.td=this.checked;render()">Sirf aaj ki</label></div>
 <div class="acts np"><button class="btn g2" onclick="exportCSV()">Excel (CSV) export</button><button class="btn g2" onclick="print()">Print / PDF</button><label class="btn g2" style="margin:0;color:var(--ink)">CSV import karein<input type="file" accept=".csv" hidden onchange="importCSV(this.files[0])"></label></div>
 <div id="list">${listH()}</div>`}
 const listH=()=>{const a=filtered();return`<p style="font-size:13px;color:var(--mut)">${a.length} dukanein, sab se zyada overdue pehle</p>`+list(a,'Koi dukan nahi mili. Filter hata dein ya + dabayein aur nayi dukan shamil karein.')};
 
 /* ---------- Profile ---------- */
-function profile(id){const s=find(id);if(!s)return go('home');const u=urg(s),ph=s.ownerPhone||s.sitPh||(s.phones||'').split(',')[0],w=s.wa||ph;
+function profile(id){const s=find(id);const u=urg(s),ph=s.ownerPhone||s.sitPh||(s.phones||'').split(',')[0],w=s.wa||ph;
  const tl=[...s.visits.map(x=>({...x,k:'v'})),...s.calls.map(x=>({...x,k:'c'}))].sort((a,b)=>(b.d+b.t)>(a.d+a.t)?1:-1);
  return`<button class="btn g2 np" onclick="go('shops')">&larr; Wapis</button>${s.pic?`<img class="pic" src="${s.pic}" alt="">`:''}
 <div class="box" style="border-left:6px solid var(--${u.c})"><h2 style="margin:0">${e(s.name)} <small style="color:var(--mut);font-size:14px">${s.id}</small></h2>
@@ -122,7 +163,8 @@ ${s.reason&&s.status=='Dilchaspi nahi'?`<span>Wajah</span><b>${e(s.reason)}</b>`
 <div class="acts np"><button class="btn g2" onclick="shopForm('${s.id}')">Dukan edit karein</button><button class="btn g2" onclick="print()">Profile print karein</button>${me.role=='admin'?`<button class="btn dg" onclick="delShop('${s.id}')">Delete karein</button>`:''}</div>
 <h3>Tareekh (Timeline)</h3><div class="tl">${tl.map(x=>x.k=='v'?`<div><b>Visit</b> <small>${x.d} ${x.t}</small><br>Mile: ${e(x.met)||'-'} &middot; Demo: ${e(x.demo)} &middot; ${e(x.prod)}${x.price?' &middot; Qeemat '+e(x.price):''}<br>Time manga: ${e(x.ask)} &middot; ${e(x.lv)}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}</div>`
  :`<div><b>Call</b> <small>${x.d} ${x.t}</small><br>${e(x.out)}${x.who?' &middot; '+e(x.who):''}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}${x.next?'<br><small>Agla: '+x.next+'</small>':''}</div>`).join('')||'<div class="empty">Abhi koi history nahi.</div>'}</div>`}
-function delShop(id){if(confirm('Kya yeh dukan aur is ki saari history delete karni hai?')){D.shops=D.shops.filter(s=>s.id!=id);save();go('shops')}}
+function delShop(id){if(confirm('Kya yeh dukan aur is ki saari history delete karni hai?')){
+ db.collection('shops').doc(id).delete().catch(er=>toast('Delete nahi hua ('+(er.code||er.message)+')'));D.shops=D.shops.filter(s=>s.id!=id);go('shops')}}
 
 /* ---------- Forms ---------- */
 function visitFields(s){const sts=D.statuses.map(x=>x.n);return`${I('vm','Jis se mile (naam, rishta, phone)','')}${S('vd','Demo dikhaya?',['Haan','Nahi'])}${S('vp','Konsi product dikhai',PRODS)}${I('vpr','Qeemat ki baat')}
@@ -131,22 +173,27 @@ ${T('vf','Dukandaar ne kya kaha?')}${T('vn','Notes')}${S('vr','Wajah (sirf agar 
 const setAsk=()=>$('#vx').value=add(td(),ASK[v('va')]);
 function applyVisit(s){const n=new Date();s.visits.unshift({d:td(),t:n.toTimeString().slice(0,5),met:v('vm'),demo:v('vd'),prod:v('vp'),price:v('vpr'),ask:v('va'),lv:v('vl'),fb:v('vf'),notes:v('vn')});
  s.status=v('vs');s.interest=v('vl');s.next=v('vx');if(s.status=='Dilchaspi nahi')s.reason=v('vr')}
-function visitModal(id){modal(`<h2>Visit shamil karein</h2>${visitFields(find(id))}<button class="btn w" onclick="applyVisit(find('${id}'));save();modal();render();toast('Visit save ho gayi')">Visit save karein</button>`)}
-function shopForm(id){const s=id?find(id):{},ed=!!id;modal(`<h2>${ed?'Dukan edit karein':'Nayi dukan ki visit'}</h2>${I('n','Dukan ka naam *',s.name)}${I('tg','Tag / dukan number',s.tags)}${I('ar','Area / market / shehar',s.area)}${I('ow','Malik ka naam',s.owner)}${I('op','Malik ka phone',s.ownerPhone,'tel')}${S('ty','Dukan ki qisam',TYPES,s.type)}
+function visitModal(id){modal(`<h2>Visit shamil karein</h2>${visitFields(find(id))}<button class="btn w" onclick="applyVisit(find('${id}'));persist(find('${id}'));modal();render();toast('Visit save ho gayi')">Visit save karein</button>`)}
+function shopForm(id){const s=id?find(id):{},ed=!!id,names=D.users.map(u=>u.name);modal(`<h2>${ed?'Dukan edit karein':'Nayi dukan ki visit'}</h2>${I('n','Dukan ka naam *',s.name)}${I('tg','Tag / dukan number',s.tags)}${I('ar','Area / market / shehar',s.area)}${I('ow','Malik ka naam',s.owner)}${I('op','Malik ka phone',s.ownerPhone,'tel')}${S('ty','Dukan ki qisam',TYPES,s.type)}
 ${ed?'':'<h3>Is dafa ki visit</h3>'+visitFields()}
-<details><summary>Mazeed tafseel (zaroori nahi)</summary>${I('ad','Pata ya Google Maps link',s.addr)}${I('sn','Dukan par baithne wala: naam',s.sit)}${I('sr','Rishta (beta, bhai, staff)',s.sitRel)}${I('sp','Us ka phone',s.sitPh,'tel')}${I('ph','Dukan ke dosre phone (comma se alag karein)',s.phones)}${I('wa','WhatsApp number',s.wa,'tel')}${S('as','Zimmedar',D.users.map(u=>u.name),s.assigned||me.name)}
+<details><summary>Mazeed tafseel (zaroori nahi)</summary>${I('ad','Pata ya Google Maps link',s.addr)}${I('sn','Dukan par baithne wala: naam',s.sit)}${I('sr','Rishta (beta, bhai, staff)',s.sitRel)}${I('sp','Us ka phone',s.sitPh,'tel')}${I('ph','Dukan ke dosre phone (comma se alag karein)',s.phones)}${I('wa','WhatsApp number',s.wa,'tel')}${S('as','Zimmedar',names.length?names:[me.name],s.assigned||me.name)}
 <label>Dukan ki tasveer<input id="pic" type="file" accept="image/*" capture="environment"></label></details><button class="btn w" onclick="saveShop('${id||''}')">Dukan save karein</button>`)}
 const pic=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(f)});
-async function saveShop(id){const n=v('n').trim();if(!n)return toast('Dukan ka naam likhein');
- const s=id?find(id):{id:'S-'+String(++D.seq).padStart(3,'0'),visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm'};
- Object.assign(s,{name:n,tags:v('tg'),area:v('ar').trim(),owner:v('ow'),ownerPhone:v('op'),type:v('ty'),addr:v('ad'),sit:v('sn'),sitRel:v('sr'),sitPh:v('sp'),phones:v('ph'),wa:v('wa'),assigned:v('as')});
- const f=$('#pic').files[0];if(f)s.pic=await pic(f);if(!id){D.shops.push(s);applyVisit(s)}
- try{save()}catch(x){delete s.pic;save();toast('Tasveer bohat bari hai, is ke baghair save hui')}modal();go('shop',s.id)}
+async function saveShop(id){const n=v('n').trim();if(!n)return toast('Dukan ka naam likhein');if(saving)return;saving=true;
+ try{
+  const f=$('#pic').files[0],pc=f?await pic(f):null,sid=id||await nextId();
+  const s=id?find(id):{id:sid,visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm'};
+  if(!s)return;
+  Object.assign(s,{name:n,tags:v('tg'),area:v('ar').trim(),owner:v('ow'),ownerPhone:v('op'),type:v('ty'),addr:v('ad'),sit:v('sn'),sitRel:v('sr'),sitPh:v('sp'),phones:v('ph'),wa:v('wa'),assigned:v('as')});
+  if(pc)s.pic=pc;
+  if(!id){applyVisit(s);D.shops.push(s)}
+  await persist(s);modal();go('shop',s.id)
+ }catch(er){toast('Save nahi hua ('+(er.code||er.message)+'). Internet check karein.')}finally{saving=false}}
 function callForm(id){const s=find(id),sts=D.statuses.map(x=>x.n);modal(`<h2>Call likhein: ${e(s.name)}</h2>${I('cw','Call kis ne uthai?')}${S('co','Natija (Outcome)',OUT,'Phone utha, baat hui','onOut()')}${T('cf','Dukandaar ne kya kaha?')}${T('cn','Notes')}
 ${I('cx','Agli follow-up ki tareekh',s.next||add(td(),1),'date')}${S('cs','Call ke baad status',sts,s.status)}${S('cr','Wajah (sirf agar Dilchaspi nahi)',REAS)}<button class="btn w" onclick="saveCall('${id}')">Call save karein</button>`)}
 function onOut(){if(v('co')=='Phone nahi uthaya'){$('#cs').value='Call nahi uthai';$('#cx').value=add(td(),1)}}
 function saveCall(id){const s=find(id);s.calls.unshift({d:td(),t:new Date().toTimeString().slice(0,5),who:v('cw'),out:v('co'),fb:v('cf'),notes:v('cn'),next:v('cx')});
- s.status=v('cs');s.next=v('cx');if(s.status=='Dilchaspi nahi')s.reason=v('cr');save();modal();render();toast('Call save ho gayi')}
+ s.status=v('cs');s.next=v('cx');if(s.status=='Dilchaspi nahi')s.reason=v('cr');persist(s);modal();render();toast('Call save ho gayi')}
 
 /* ---------- Dashboard ---------- */
 function dash(){const A=vis(),n=td(),wk=add(n,-6),mo=n.slice(0,7),calls=A.flatMap(s=>s.calls),cnt=(a,f)=>a.filter(f).length;
@@ -165,26 +212,46 @@ function dash(){const A=vis(),n=td(),wk=add(n,-6),mo=n.slice(0,7),calls=A.flatMa
 /* ---------- Settings ---------- */
 function settings(){const ad=me.role=='admin';return`<h2>Settings</h2>${ad?`<div class="box"><b>Status</b><p style="font-size:13px;color:var(--mut)">Status ka naam badlein ya naya shamil karein. "Razi ho gaye" aur "Dilchaspi nahi" dukan ko band kar dete hain.</p>${D.statuses.map((x,i)=>`<div style="display:flex;justify-content:space-between;margin:6px 0"><span class="bd ${x.c}">${e(x.n)}</span><button class="btn g2" style="padding:6px 12px" onclick="renStatus(${i})">Naam badlein</button></div>`).join('')}
 <button class="btn g2 w" onclick="addStatus()">Naya status</button></div>
-<div class="box"><b>Staff ke login</b>${D.users.map(u=>`<div class="kv" style="margin-top:6px"><span>${e(u.role)}</span><b>${e(u.name)} (${e(u.u)})</b></div>`).join('')}${I('nu','Staff ka naam')}${I('nn','Username (naam)')}${I('np','Password')}<button class="btn g2 w" onclick="addUser()">Staff shamil karein</button></div>
-<div class="box">${I('sd','Itne din activity na ho to "Purani" dikhayein',D.stale,'number')}<button class="btn g2 w" onclick="D.stale=+v('sd')||7;save();toast('Save ho gaya')">Save karein</button></div>`:''}
-<div class="box"><b>Meri password</b>${I('mp','Nayi password')}<button class="btn g2 w" onclick="if(v('mp')){me.p=v('mp');D.users.find(u=>u.u==me.u).p=me.p;save();toast('Password badal gayi')}">Password badlein</button></div>
-<div class="box"><b>Backup</b><p style="font-size:13px;color:var(--mut)">Data isi browser mein save hota hai. Backup baqaidgi se download karte rahein.</p><button class="btn g2 w" onclick="backup()">Backup download karein</button><label class="btn g2 w" style="color:var(--ink)">Backup wapis lagayein<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div>
+<div class="box"><b>Staff ke login</b>${D.users.map(u=>`<div class="kv" style="margin-top:6px"><span>${e(u.role)}</span><b>${e(u.name)} (${e(u.email)})</b></div>`).join('')}${I('nu','Staff ka naam')}${I('nn','Staff ki email','','email')}${I('np','Password (kam az kam 6 harf)')}<button class="btn g2 w" onclick="addUser()">Staff shamil karein</button></div>
+<div class="box">${I('sd','Itne din activity na ho to "Purani" dikhayein',D.stale,'number')}<button class="btn g2 w" onclick="D.stale=+v('sd')||7;saveSet();toast('Save ho gaya')">Save karein</button></div>`:''}
+<div class="box"><b>Meri password</b>${I('mp','Nayi password (kam az kam 6 harf)')}<button class="btn g2 w" onclick="changePw()">Password badlein</button></div>
+${ad?`<div class="box"><b>Backup</b><p style="font-size:13px;color:var(--mut)">Data cloud (Firebase) mein save hota hai aur har device par milta hai. Phir bhi kabhi kabhi backup download kar lein.</p><button class="btn g2 w" onclick="backup()">Backup download karein</button><label class="btn g2 w" style="color:var(--ink)">Backup wapis lagayein<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div>`:''}
 <button class="btn dg w" onclick="logout()">Logout karein</button>`}
-function renStatus(i){const o=D.statuses[i],n=prompt('Is status ka naya naam',o.n);if(!n||n==o.n)return;D.shops.forEach(s=>{if(s.status==o.n)s.status=n});o.n=n;save();render()}
-function addStatus(){const n=prompt('Naye status ka naam');if(!n)return;const c=prompt('Rang: b (neela), y (peela), g (hara), r (laal), o (orange)','b');D.statuses.push({n,c:'bygro'.includes(c)?c:'b'});save();render()}
-function addUser(){if(!v('nu')||!v('nn')||!v('np'))return toast('Naam, username aur password likhein');D.users.push({name:v('nu'),u:v('nn'),p:v('np'),role:'staff'});save();render();toast('Staff shamil ho gaya')}
+function renStatus(i){const o=D.statuses[i],n=prompt('Is status ka naya naam',o.n);if(!n||n==o.n)return;D.shops.forEach(s=>{if(s.status==o.n){s.status=n;persist(s)}});o.n=n;saveSet();render()}
+function addStatus(){const n=prompt('Naye status ka naam');if(!n)return;const c=prompt('Rang: b (neela), y (peela), g (hara), r (laal), o (orange)','b');D.statuses.push({n,c:'bygro'.includes(c)?c:'b'});saveSet();render()}
+async function addUser(){const nm=v('nu').trim(),em=v('nn').trim(),pw=v('np');if(!nm||!em||pw.length<6)return toast('Naam, email aur 6+ harf ki password likhein');
+ try{ // nayi account ek alag (second) app se banti hai, taake admin logout na ho
+  const app2=firebase.apps.find(a=>a.name=='second')||firebase.initializeApp(firebaseConfig,'second');
+  const cr=await app2.auth().createUserWithEmailAndPassword(em,pw);
+  await db.doc('users/'+cr.user.uid).set({name:nm,email:em,role:'staff'});
+  await app2.auth().signOut();toast('Staff shamil ho gaya');render()
+ }catch(er){toast(er.code=='auth/email-already-in-use'?'Yeh email pehle se mojood hai':'Staff shamil nahi hua ('+(er.code||er.message)+')')}}
+async function changePw(){const p=v('mp');if(p.length<6)return toast('Password kam az kam 6 harf ka ho');
+ try{await auth.currentUser.updatePassword(p);toast('Password badal gayi')}catch(er){toast(er.code=='auth/requires-recent-login'?'Logout karke dobara login karein, phir password badlein':'Password nahi badli')}}
 const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
-const backup=()=>dl('bosscode-backup-'+td()+'.json',JSON.stringify(D),'application/json');
-function restore(f){if(!f)return;f.text().then(t=>{D=JSON.parse(t);save();toast('Wapis lag gaya');render()}).catch(()=>toast('Yeh sahi backup file nahi'))}
+const backup=()=>dl('bosscode-backup-'+td()+'.json',JSON.stringify({statuses:D.statuses,stale:D.stale,shops:D.shops}),'application/json');
+async function restore(f){if(!f)return;
+ try{const t=JSON.parse(await f.text());if(!Array.isArray(t.shops))throw 0;let mx=0;
+  await batchSet(t.shops);t.shops.forEach(s=>{mx=Math.max(mx,parseInt(String(s.id).replace(/\D/g,''))||0)});
+  const cu=await db.doc('settings/main').get(),up={seq:Math.max(mx,(cu.exists&&cu.data().seq)||0)};if(t.statuses)up.statuses=t.statuses;if(t.stale)up.stale=t.stale;
+  await db.doc('settings/main').set(up,{merge:true});toast(t.shops.length+' dukanein wapis lag gayin')
+ }catch(er){toast('Yeh sahi backup file nahi')}}
 function exportCSV(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',h=['ID','Shop','Tag','Area','Owner','Phone','Type','Status','Interest','Next follow-up','Visits','Calls','Last visit','Last call','Assigned'];
  dl('shops-'+td()+'.csv','\ufeff'+[h,...filtered().map(s=>[s.id,s.name,s.tags,s.area,s.owner,s.ownerPhone,s.type,s.status,s.interest,s.next,s.visits.length,s.calls.length,lastV(s),lastC(s),s.assigned])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
-function importCSV(f){if(!f)return;f.text().then(t=>{const L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean),H=L.shift().split(',').map(x=>x.trim().toLowerCase().replace(/"/g,''));let n=0;
- L.forEach(l=>{const c=l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')),g=k=>c[H.indexOf(k)]||'';if(!g('name'))return;
- D.shops.push({id:'S-'+String(++D.seq).padStart(3,'0'),name:g('name'),owner:g('owner'),ownerPhone:g('phone'),area:g('area'),tags:g('tag'),type:'Dosri',visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm',assigned:me.name});n++});
- save();render();toast(n+' dukanein import hui (columns: name, owner, phone, area, tag)')})}
+async function importCSV(f){if(!f)return;
+ try{const t=await f.text(),L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean),H=L.shift().split(',').map(x=>x.trim().toLowerCase().replace(/"/g,'')),rows=[];
+  L.forEach(l=>{const c=l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')),g=k=>c[H.indexOf(k)]||'';if(!g('name'))return;
+   rows.push({name:g('name'),owner:g('owner'),ownerPhone:g('phone'),area:g('area'),tags:g('tag'),type:'Dosri',visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm',assigned:me.name})});
+  if(!rows.length)return toast('CSV mein koi dukan nahi mili (columns: name, owner, phone, area, tag)');
+  const st=await reserveIds(rows.length);rows.forEach((r,i)=>r.id='S-'+String(st+i+1).padStart(3,'0'));
+  await batchSet(rows);toast(rows.length+' dukanein import hui')
+ }catch(er){toast('Import nahi hua ('+(er.code||er.message)+')')}}
 
 /* ---------- Render ---------- */
-function render(){if(!me){$('#app').innerHTML=loginView();return}
+function render(){
+ if(!ready){$('#app').innerHTML='<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Load ho raha hai...</p></div>';return}
+ if(!me){$('#app').innerHTML=loginView();return}
+ if(view=='shop'&&!find(cur))view='home';
  const b=view=='home'?home():view=='shops'?shops():view=='dash'?dash():view=='set'?settings():profile(cur);
  $('#app').innerHTML=`<header><b>Boss<i>code</i></b><span>${e(me.name)}</span></header><main>${b}</main><button class="fab" onclick="shopForm()" aria-label="Dukan ya visit shamil karein">+</button>
 <nav>${[['home','Aaj'],['shops','Dukanein'],['dash','Dashboard'],['set','Settings']].map(x=>`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`}
