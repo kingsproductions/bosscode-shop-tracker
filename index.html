@@ -1,51 +1,92 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10273f">
+<meta name="theme-color" content="#0f2a43">
 <title>Bosscode Shop Tracker</title>
 <!-- ===== FIREBASE 0: Firebase ki library (internet se load hoti hai) ===== -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <style>
-:root{--ink:#10273f;--brand:#0e7c86;--bg:#f2f5f7;--card:#fff;--mut:#5d6b78;--ln:#dde3e8;--r:#c62828;--y:#e0a100;--g:#2e7d32;--b:#1976d2;--x:#8a949c;--o:#ef6c00}
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
-header{background:var(--ink);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
-header b{font-size:20px;letter-spacing:.3px}header b i{font-style:normal;color:#5fd0d8}header span{font-size:14px;opacity:.85}
-main{max-width:900px;margin:auto;padding:14px}
-h2{margin:6px 0 10px;font-size:20px}h3{margin:18px 0 8px;font-size:16px;color:var(--mut)}
+:root{--ink:#0f2a43;--brand:#0e7c86;--brand2:#0a5d65;--bg:#eef2f5;--card:#fff;--mut:#5d6b78;--ln:#e1e7ec;--r:#c62828;--y:#e0a100;--g:#2e7d32;--b:#1976d2;--x:#8a949c;--o:#ef6c00;--sh:0 1px 2px rgba(15,42,67,.06),0 6px 18px rgba(15,42,67,.06)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:88px}
+.ic{width:20px;height:20px;vertical-align:-4px;flex:none}
+header{background:linear-gradient(135deg,#0f2a43,#14405f);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0003}
+header b{font-size:20px;letter-spacing:.3px}header b i{font-style:normal;color:#5fd0d8}header span{font-size:13px;background:#ffffff1f;padding:5px 12px;border-radius:99px}
+main{max-width:960px;margin:auto;padding:16px 14px}
+h2{margin:4px 0 12px;font-size:22px}h3{margin:22px 0 10px;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.7px}
 nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--ln);display:flex;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
-nav button{flex:1;border:0;background:none;padding:14px 4px;font-size:14px;color:var(--mut)}nav button.on{color:var(--brand);font-weight:700;box-shadow:inset 0 3px var(--brand)}
-.fab{position:fixed;right:16px;bottom:76px;width:60px;height:60px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:32px;box-shadow:0 4px 14px #0004;z-index:6}
+nav .nl{display:none}
+nav button{flex:1;border:0;background:none;padding:9px 4px 8px;font:inherit;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button.on{color:var(--brand);font-weight:700}
+.fab{position:fixed;right:16px;bottom:82px;width:58px;height:58px;border-radius:50%;border:0;background:var(--brand);color:#fff;font-size:30px;line-height:1;box-shadow:0 6px 18px #0e7c8666;z-index:6;cursor:pointer}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.big{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px;text-align:left;font:inherit;color:inherit;cursor:pointer}
-.big strong{display:block;font-size:30px;line-height:1.1}.big.r{border-left:6px solid var(--r)}.big.y{border-left:6px solid var(--y)}.big.n{background:var(--brand);color:#fff;border:0}.big.d{background:var(--ink);color:#fff;border:0}
-.row{background:var(--card);border:1px solid var(--ln);border-left:6px solid var(--x);border-radius:10px;padding:11px 12px;margin-bottom:8px;cursor:pointer}
-.row.r{border-left-color:var(--r);background:#fdf1f1}.row.y{border-left-color:var(--y);background:#fff8e1}.row.g{border-left-color:var(--g);background:#f1f8f1}.row.b{border-left-color:var(--b);background:#eef5fd}.row.x{background:#f1f2f3;color:#666}
-.row .t{display:flex;justify-content:space-between;gap:8px;font-weight:600}.row .s{font-size:13px;color:var(--mut);margin-top:3px}
-.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;margin:2px 4px 2px 0;background:var(--x)}
+.big{background:var(--card);border:0;border-radius:14px;box-shadow:var(--sh);padding:14px 16px;text-align:left;font:inherit;color:inherit;cursor:pointer;border-left:5px solid var(--ln);font-size:13.5px;color:var(--mut)}
+.big strong{display:block;font-size:30px;line-height:1.15;color:var(--ink)}
+.big.r{border-left-color:var(--r)}.big.y{border-left-color:var(--y)}.big.o{border-left-color:var(--o)}.big.h{border-left-color:#d81b60}.big.g{border-left-color:var(--g)}.big.b{border-left-color:var(--b)}
+.big.n{background:var(--brand);color:#ffffffcc;border-left-color:#5fd0d8}.big.n strong{color:#fff}
+.row{background:var(--card);border-radius:14px;box-shadow:var(--sh);border-left:5px solid var(--x);padding:12px;margin-bottom:10px;cursor:pointer}
+.row.r{border-left-color:var(--r);background:#fff8f8}.row.y{border-left-color:var(--y);background:#fffbee}.row.g{border-left-color:var(--g)}.row.b{border-left-color:var(--b)}.row.x{background:#f4f5f6;color:#666}
+.rw{display:flex;gap:12px}.rm{flex:1;min-width:0}
+.av{width:44px;height:44px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;letter-spacing:.5px}
+.row .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.row .t b{font-size:16px}
+.s{font-size:13px;color:var(--mut);margin-top:3px}
+.fb{font-size:13px;font-style:italic;background:#f2f6f8;border-radius:8px;padding:6px 10px;margin:6px 0;color:#34485b}
+.qa{display:flex;gap:8px;margin-top:10px}
+.qb{flex:1;display:flex;gap:6px;align-items:center;justify-content:center;padding:10px;border-radius:10px;background:#e4f2f3;color:var(--brand2);font-weight:700;text-decoration:none;font-size:14px}
+.qb.wa{background:#e3f5e8;color:#1c7a34}
+.bd{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;margin:2px 4px 2px 0;background:var(--x);white-space:nowrap}
 .bd.r{background:var(--r)}.bd.y{background:var(--y);color:#2b2100}.bd.g{background:var(--g)}.bd.b{background:var(--b)}.bd.o{background:var(--o)}.bd.x{background:var(--x)}.bd.hot{background:#d81b60}.bd.warm{background:var(--o)}.bd.cold{background:#4f7fa6}.bd.st{background:#fff;color:#b26a00;border:1px solid #e0a100}
-.btn{display:inline-block;border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;cursor:pointer;text-align:center}
+.btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;background:var(--brand);color:#fff;text-decoration:none;cursor:pointer;text-align:center}
 .btn.g2{background:#e7ecf0;color:var(--ink)}.btn.wa{background:#25a244}.btn.dg{background:var(--r)}.btn.w{width:100%;margin-top:12px}
-.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .btn{flex:1;min-width:110px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.acts .btn{flex:1;min-width:120px}
 label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin-top:10px}
 input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid var(--ln);border-radius:10px;margin-top:4px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid #0e7c8655;border-color:var(--brand)}
 textarea{min-height:70px}input[type=checkbox]{width:auto;margin-right:6px}
-details{margin-top:12px;border:1px dashed var(--ln);border-radius:10px;padding:8px 12px}summary{font-weight:600;cursor:pointer;padding:6px 0}
+.srch{margin:0 0 10px;padding:13px 14px;border-radius:12px;box-shadow:var(--sh);border:0}
+details{margin-top:12px;border:1px dashed var(--ln);border-radius:12px;padding:8px 12px;background:#fff}summary{font-weight:600;cursor:pointer;padding:6px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--ln);background:#fff;border-radius:99px;padding:8px 14px;font:inherit;font-size:14px;white-space:nowrap;color:var(--ink);cursor:pointer}
+.chip.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.seg{display:flex;background:#fff;border-radius:10px;box-shadow:var(--sh);overflow:hidden}.seg button{border:0;background:none;padding:8px 14px;font:inherit;font-size:14px;color:var(--mut);cursor:pointer}.seg button.on{background:var(--ink);color:#fff}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cnt{font-size:13px;color:var(--mut);margin:4px 0 10px}
 #modal{display:none;position:fixed;inset:0;background:#000a;z-index:20;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px 30px;position:relative}
+.sheet{background:#fff;width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 30px;position:relative}
 .sheet .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:32px;color:var(--mut)}
-.box{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:10px}
-.kv{display:grid;grid-template-columns:130px 1fr;gap:4px 10px;font-size:14px}.kv span{color:var(--mut)}
+.box{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:14px;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:6px 10px;font-size:14px}.kv span{color:var(--mut)}.kv b{font-weight:600;word-break:break-word}
+.kv a{color:var(--brand2)}
 .tl{border-left:3px solid var(--ln);margin-left:6px;padding-left:14px}.tl>div{margin-bottom:14px;font-size:14px}.tl small{color:var(--mut)}
-.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}.bar i{display:block;height:14px;background:var(--brand);border-radius:4px;min-width:2px}.bar b{width:130px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pic{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin-bottom:10px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;z-index:30;font-size:14px;max-width:92vw;text-align:center}
-.empty{text-align:center;color:var(--mut);padding:26px 10px;border:2px dashed var(--ln);border-radius:12px}
-.login{max-width:360px;margin:12vh auto;padding:24px}.login h1{font-size:30px;margin:0}.login h1 i{font-style:normal;color:var(--brand)}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}.chk{display:flex;gap:14px;font-size:14px;margin:8px 0}.chk label{margin:0;font-weight:500;color:var(--ink)}
-@media(min-width:700px){.cards{grid-template-columns:repeat(4,1fr)}.sheet{border-radius:18px;margin:auto}#modal{align-items:center}}
-@media print{header,nav,.fab,.acts,.np{display:none!important}body{background:#fff}}
+.soc a{display:inline-block;margin:4px 6px 0 0;padding:7px 13px;border-radius:99px;background:#eef2f5;text-decoration:none;color:var(--ink);font-size:13px;font-weight:600}
+.ph{display:inline-flex;gap:6px;align-items:center;margin:0 10px 4px 0}.ph a.w{background:#e3f5e8;color:#1c7a34;border-radius:6px;padding:1px 7px;font-size:12px;text-decoration:none;font-weight:700}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}.bar i{display:block;height:14px;background:var(--brand);border-radius:4px;min-width:2px}.bar b{width:140px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn{display:flex;gap:20px;align-items:center;flex-wrap:wrap}.ring{width:124px;height:124px;border-radius:50%;display:grid;place-items:center;position:relative}.ring::after{content:'';position:absolute;inset:24px;background:#fff;border-radius:50%}.ring span{position:relative;z-index:1;font-size:24px;font-weight:800}
+.lg div{font-size:13px;margin:5px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.pic{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-bottom:12px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;z-index:30;font-size:14px;max-width:92vw;text-align:center;box-shadow:0 6px 20px #0004}
+.empty{text-align:center;color:var(--mut);padding:26px 10px;border:2px dashed var(--ln);border-radius:14px;background:#fff8}
+.login{max-width:380px;margin:9vh auto;padding:28px;background:#fff;border-radius:20px;box-shadow:var(--sh)}.login h1{font-size:32px;margin:0}.login h1 i{font-style:normal;color:var(--brand)}
+.tw{background:#fff;border-radius:14px;box-shadow:var(--sh);overflow:auto;max-height:72vh}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{position:sticky;top:0;background:#f1f5f8;text-align:left;padding:10px 12px;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut);white-space:nowrap;z-index:1}
+td{padding:10px 12px;border-top:1px solid var(--ln);vertical-align:top}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f5fafb}
+td a{color:var(--brand2);font-weight:600;text-decoration:none;white-space:nowrap}td.fbc{min-width:220px;max-width:300px;color:#34485b}
+@media(min-width:700px){.sheet{border-radius:20px;margin:auto}#modal{align-items:center}}
+@media(min-width:900px){
+ body{padding:0 0 24px 210px}
+ nav{top:0;right:auto;bottom:auto;width:210px;height:100vh;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--ln);padding:14px 10px;gap:4px}
+ nav .nl{display:block;font-size:22px;font-weight:800;padding:8px 12px 18px}nav .nl i{font-style:normal;color:var(--brand)}
+ nav button{flex:none;flex-direction:row;font-size:15px;gap:12px;padding:12px 14px;border-radius:10px;text-align:left}nav button.on{background:#e6f4f5}
+ header b{display:none}header{justify-content:flex-end}
+ .fab{bottom:26px}main{max-width:1180px}
+ .cards{grid-template-columns:repeat(4,1fr)}.filters{grid-template-columns:repeat(3,1fr)}
+}
+@media print{header,nav,.fab,.acts,.np{display:none!important}body{background:#fff;padding:0}.box,.row{box-shadow:none;border:1px solid #ddd}}
 </style></head><body>
 <div id="app"></div><div id="modal"></div>
 <script>
@@ -55,13 +96,18 @@ firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 const ADMIN_EMAIL='imbarii85@gmail.com'; // admin ki email. Firestore rules mein bhi yehi email hai
 
+/* ===== LISTS: dropdowns ki list yahan se badal sakte hain ===== */
 const ASK={'Kal':1,'2 din':2,'3 din':3,'1 hafta':7,'Khud bata de ga':7,'WhatsApp par details bheje ga':1};
-const TYPES=['Bridal','Party wear','Boutique','Mobile','General','Dosri'],PRODS=['POS','Rental (kiraya) system','ERP','Website','Dosri'],LV=['Hot','Warm','Cold'];
+const CATS=['Bridal & Dress Rental','Wholesale Dealer / Bridal Gallery','Boutique','Party Wear','Mobile Shop','General Store','Dosri'];
+const PRODS=['POS','Rental (kiraya) system','ERP','Website','Dosri'],LV=['Hot','Warm','Cold'];
 const OUT=['Phone utha, baat hui','Phone nahi uthaya','Masroof, baad mein call karein','Ghalat number'],REAS=['Qeemat zyada hai','Zaroorat nahi','Dosra system istemal karein ge','Malik mojood nahi','Dosri'];
 const DEF_ST=[{n:'Nayi Visit',c:'b'},{n:'Dilchaspi hai',c:'b'},{n:'Soch kar bataein ge',c:'y'},{n:'WhatsApp par details mangi',c:'y'},{n:'Razi ho gaye',c:'g',x:1},{n:'Dilchaspi nahi',c:'r',x:1},{n:'Call nahi uthai',c:'o'}];
+const COL={b:'#1976d2',y:'#e0a100',g:'#2e7d32',r:'#c62828',o:'#ef6c00',x:'#8a949c'};
 // D ab sirf memory ki copy hai. Asal data Firebase (cloud) mein hai
 let D={users:[],stale:7,shops:[],statuses:DEF_ST.map(x=>({...x}))};
-let me=null,ready=false,saving=false,unsubs=[],view='home',cur=null,F={q:'',st:'',lv:'',ar:'',od:false,td:false};
+let MODE=innerWidth>=900?'table':'cards';
+const F0=()=>({q:'',st:'',lv:'',ci:'',ct:'',cs:'',sort:'urgent',od:false,td:false,nr:false,hot:false});
+let me=null,ready=false,saving=false,unsubs=[],view='home',cur=null,F=F0();
 const $=s=>document.querySelector(s),v=i=>document.getElementById(i).value;
 const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -71,18 +117,73 @@ const find=id=>D.shops.find(s=>s.id==id),stat=n=>D.statuses.find(x=>x.n==n)||{c:
 const ago=d=>{if(!d)return'kabhi nahi';const n=diff(td(),d);return n==0?'aaj':n+' din pehle'};
 const lastV=s=>s.visits[0]&&s.visits[0].d,lastC=s=>s.calls[0]&&s.calls[0].d;
 const lastAct=s=>[lastV(s),lastC(s)].filter(Boolean).sort().pop();
+const lastFb=s=>{const a=[...s.visits.map(x=>({d:(x.d||'')+(x.t||''),f:x.fb})),...s.calls.map(x=>({d:(x.d||'')+(x.t||''),f:x.fb}))].filter(x=>x.f).sort((a,b)=>a.d<b.d?1:-1);return a[0]?a[0].f:''};
 const vis=()=>D.shops.filter(s=>me.role=='admin'||s.assigned==me.name);
 const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d[0]=='0')d='92'+d.slice(1);return'https://wa.me/'+d};
+const tel=p=>'tel:'+String(p).replace(/[^\d+]/g,'');
+const phonesOf=s=>[...new Set([s.ownerPhone,s.sitPh,...String(s.phones||'').split(/[,;\n]/)].map(x=>String(x||'').trim()).filter(x=>x.replace(/\D/g,'').length>=7))];
 function urg(s){if(closed(s))return{c:'x',t:'Band'};const d=s.next?diff(s.next,td()):null;
  if(d!==null&&d<0)return{c:'r',t:'Overdue: '+(-d)+' din'};if(d===0)return{c:'y',t:'Aaj call karein'};
  if(!s.calls.length)return{c:'b',t:'Nayi - abhi call nahi gayi'};if(d>0)return{c:'g',t:d+' din baad'};return{c:'b',t:'Follow-up ki tareekh nahi'}}
 const stale=s=>!closed(s)&&lastAct(s)&&diff(td(),lastAct(s))>D.stale;
-const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3200)};
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3400)};
 function modal(h){const m=$('#modal');m.innerHTML=h?'<div class="sheet"><button class="x" onclick="modal()">&times;</button>'+h+'</div>':'';m.style.display=h?'flex':'none'}
 const I=(id,l,val,t,ph)=>`<label>${l}<input id="${id}" type="${t||'text'}" value="${e(val)}" placeholder="${ph||''}"></label>`;
-const S=(id,l,o,val,oc)=>`<label>${l}<select id="${id}" ${oc?'onchange="'+oc+'"':''}>${o.map(x=>`<option ${x==val?'selected':''}>${e(x)}</option>`).join('')}</select></label>`;
+const S=(id,l,o,val,oc)=>{const L=val&&!o.includes(val)?[...o,val]:o;return`<label>${l}<select id="${id}" ${oc?'onchange="'+oc+'"':''}>${L.map(x=>`<option ${x==val?'selected':''}>${e(x)}</option>`).join('')}</select></label>`};
+const SV=(id,l,o,val,oc)=>`<label>${l}<select id="${id}" ${oc?'onchange="'+oc+'"':''}>${o.map(x=>`<option value="${e(x[0])}" ${x[0]==val?'selected':''}>${e(x[1])}</option>`).join('')}</select></label>`;
 const T=(id,l,val)=>`<label>${l}<textarea id="${id}">${e(val)}</textarea></label>`;
 function go(x,id){view=x;if(id)cur=id;render();scrollTo(0,0)}
+function goF(o){F={...F0(),...o};go('shops')}
+const IC=p=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICO={
+ home:IC('<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),
+ shops:IC('<path d="M3 9l2-5h14l2 5M3 9h18M5 9v11h14V9M9 20v-6h6v6"/>'),
+ dash:IC('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
+ set:IC('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
+ phone:IC('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
+ chat:IC('<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>')};
+
+/*PURE-START*/
+/* ===== SHEET IMPORT KE HELPER (Excel / CSV parhne ke liye) ===== */
+const na=x=>{const t=String(x==null?'':x).trim();return /^(n\/?a|na|none|null|-+)$/i.test(t)?'':t};
+const nk=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
+const parsePh=t=>String(t||'').split(/[,;\n|]|\s\/\s|\s{2,}/).map(x=>x.trim()).filter(x=>x.replace(/\D/g,'').length>=7);
+function colOf(h){const x=String(h||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(!x)return'';
+ if(/^(sr|serial|no|s)/.test(x)&&x.length<8)return'';
+ if(x.includes('dukaan')||x.includes('dukan')||x.includes('shop')||x.includes('boutique')||x=='name'||x.includes('storename'))return'name';
+ if(x.includes('malik')||x.includes('owner')||x.includes('contactperson'))return'owner';
+ if(x.includes('category')||x.includes('dealtype')||x=='type')return'cat';
+ if(x.includes('service')||x.includes('variety'))return'svc';
+ if(x.includes('address')||x.includes('pata'))return'addr';
+ if(x.includes('city')||x.includes('shehar'))return'city';
+ if(x.includes('received')||x.includes('callstatus')||x.includes('recevied'))return'call';
+ if(x.includes('social')||x.includes('website')||x.includes('instagram')||x.includes('tiktok')||x.includes('facebook'))return'social';
+ if(x.includes('whatsapp'))return'wa';
+ if(x.includes('contactnumber')||x.includes('phone')||x.includes('number')||x.includes('mobile')||x.includes('contact'))return'phones';
+ if(x.includes('feedback')||x.includes('raaye'))return'fb';
+ if(x.includes('area')||x.includes('market'))return'area';
+ if(x.includes('tag'))return'tags';
+ if(x.includes('interest')||x.includes('dilchaspi'))return'interest';
+ if(x.includes('status'))return'status';
+ return''}
+function parseSoc(t){const o={ig:'',tt:'',fbp:'',web:'',rest:''};t=na(t);if(!t)return o;let x=t;
+ const g=re=>{const m=x.match(re);if(m){x=x.replace(m[0],' ');return m[1]}return''};
+ o.tt=g(/tiktok\s*:?\s*(@?[\w.]+)/i);o.ig=g(/(?:\big\b|insta\w*)\s*:?\s*(@?[\w.]+)/i);
+ o.fbp=g(/(?:\bfb\b|facebook)\s*:?\s*(https?:\/\/\S+|@?[\w.]+)/i);o.web=g(/(https?:\/\/\S+|www\.\S+)/i);
+ o.rest=na(x.replace(/[|,;]+/g,' ').replace(/\s+/g,' ').trim());return o}
+const callOf=t=>{const x=String(t||'').toLowerCase();if(!x.trim())return'';if(/not|nahi|nai|no\b/.test(x))return'Not Received';if(/receiv|uth|yes|haan|ok/.test(x))return'Received';return''};
+function parseCSV(t){const first=t.split(/\r?\n/)[0]||'',cn=c=>(first.match(new RegExp(c=='\t'?'\t':'\\'+c,'g'))||[]).length;
+ const dl=[['\t',cn('\t')],[';',cn(';')],[',',cn(',')]].sort((a,b)=>b[1]-a[1])[0][0];
+ const rows=[];let r=[],c='',q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch=='"')q=true;
+  else if(ch==dl){r.push(c);c=''}
+  else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);rows.push(r);r=[];c=''}
+  else c+=ch}
+ if(c!==''||r.length){r.push(c);rows.push(r)}
+ return rows.filter(x=>x.some(y=>String(y).trim()))}
+/*PURE-END*/
 
 /* ===== FIREBASE 2: Cloud mein save karne ke helper ===== */
 const clean=o=>JSON.parse(JSON.stringify(o));                       // undefined hata deta hai (Firestore ko pasand nahi)
@@ -94,7 +195,7 @@ const nextId=async()=>'S-'+String((await reserveIds(1))+1).padStart(3,'0');
 const batchSet=async arr=>{for(let i=0;i<arr.length;i+=400){const b=db.batch();arr.slice(i,i+400).forEach(s=>b.set(db.collection('shops').doc(s.id),clean(norm(s))));await b.commit()}};
 
 /* ===== FIREBASE 3: Login (email + password) ===== */
-function loginView(){return`<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Dukan Visit aur Follow-up Tracker</p>${I('lu','Email','','email')}${I('lp','Password','','password')}<button class="btn w" onclick="doLogin()">Login karein</button><button class="btn g2 w" onclick="resetPw()">Password bhool gaye?</button></div>`}
+function loginView(){return`<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut);margin:4px 0 14px">Dukan Visit aur Follow-up Tracker</p>${I('lu','Email','','email')}${I('lp','Password','','password')}<button class="btn w" onclick="doLogin()">Login karein</button><button class="btn g2 w" onclick="resetPw()">Password bhool gaye?</button></div>`}
 async function doLogin(){const em=v('lu').trim(),pw=v('lp');if(!em||!pw)return toast('Email aur password likhein');
  try{await auth.signInWithEmailAndPassword(em,pw)}catch(er){toast('Email ya password ghalat hai')}}
 async function resetPw(){const em=v('lu').trim();if(!em)return toast('Pehle apni email likhein');
@@ -120,63 +221,91 @@ auth.onAuthStateChanged(async u=>{
  }catch(er){toast('Login mein masla ('+(er.code||er.message)+')');await auth.signOut()}
 });
 
-/* ---------- Rows ---------- */
-function row(s){const u=urg(s);return`<div class="row ${u.c}" onclick="go('shop','${s.id}')"><div class="t"><span>${e(s.name)}</span><span class="bd ${u.c}">${u.t}</span></div>
-<div><span class="bd ${stat(s.status).c}">${e(s.status)}</span><span class="bd ${(s.interest||'').toLowerCase()}">${e(s.interest)}</span>${stale(s)?'<span class="bd st">Purani</span>':''}</div>
-<div class="s">${e(s.area||'Area nahi likha')} &middot; ${e(s.owner||'')} &middot; Visit ${ago(lastV(s))} &middot; Akhri call ${ago(lastC(s))} &middot; ${s.calls.length} call</div></div>`}
+/* ---------- Chhote helper: avatar, badges, cards ---------- */
+function avatar(s){const n=(s.name||'?').trim(),ini=n.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%360;return`<span class="av" style="background:hsl(${h} 42% 38%)">${e(ini)}</span>`}
+const callChip=s=>s.callSt=='Received'?'<span class="bd g">Call uthai</span>':s.callSt=='Not Received'?'<span class="bd o">Call nahi uthai</span>':'';
+const badges=s=>`<span class="bd ${stat(s.status).c}">${e(s.status)}</span>${s.interest?`<span class="bd ${e(s.interest.toLowerCase())}">${e(s.interest)}</span>`:''}${callChip(s)}${stale(s)?'<span class="bd st">Purani</span>':''}`;
+function row(s){const u=urg(s),p=phonesOf(s)[0],fb=lastFb(s);
+ return`<div class="row ${u.c}" onclick="go('shop','${s.id}')"><div class="rw">${avatar(s)}<div class="rm"><div class="t"><b>${e(s.name)}</b><span class="bd ${u.c}">${u.t}</span></div>
+<div class="s">${e([s.city||s.area,s.type].filter(Boolean).join(' · ')||'—')}${s.owner?' · '+e(s.owner):''}</div><div>${badges(s)}</div>
+${fb?`<div class="fb">&ldquo;${e(fb.length>110?fb.slice(0,110)+'…':fb)}&rdquo;</div>`:''}
+<div class="s">Visit ${ago(lastV(s))} &middot; Akhri call ${ago(lastC(s))} &middot; ${s.calls.length} call</div></div></div>
+${p?`<div class="qa" onclick="event.stopPropagation()"><a class="qb" href="${tel(p)}">${ICO.phone} Call</a><a class="qb wa" target="_blank" href="${wa(p)}">${ICO.chat} WhatsApp</a></div>`:''}</div>`}
 const list=(a,m)=>a.length?a.map(row).join(''):`<div class="empty">${m}</div>`;
 const byNext=(a,b)=>(a.next||'9')<(b.next||'9')?-1:1;
 
 /* ---------- Home ---------- */
-function home(){const o=vis().filter(s=>!closed(s)),od=o.filter(s=>urg(s).c=='r').sort(byNext),t=o.filter(s=>urg(s).c=='y'),
- up=o.filter(s=>s.next&&diff(s.next,td())>0&&diff(s.next,td())<=3).sort(byNext),vt=vis().filter(s=>lastV(s)==td());
- return`<h2>Aaj ka kaam</h2><div class="cards"><button class="big y" onclick="go('shops');F.td=true;F.od=false;render()"><strong>${t.length}</strong>Aaj ki calls</button>
-<button class="big r" onclick="go('shops');F.od=true;F.td=false;render()"><strong>${od.length}</strong>Overdue</button>
-<button class="big n" onclick="shopForm()"><strong>+</strong>Nayi visit</button><button class="big d" onclick="go('dash')"><strong>&#9638;</strong>Dashboard</button></div>
+function home(){const o=vis().filter(s=>!closed(s)),od=o.filter(s=>urg(s).c=='r').sort(byNext),t=o.filter(s=>urg(s).c=='y'),nr=o.filter(s=>s.callSt=='Not Received'),hot=o.filter(s=>s.interest=='Hot'),
+ up=o.filter(s=>s.next&&diff(s.next,td())>0&&diff(s.next,td())<=3).sort(byNext),vt=vis().filter(s=>lastV(s)==td()),hr=new Date().getHours(),gr=hr<12?'Subah bakhair':hr<17?'Assalam o Alaikum':'Shaam bakhair';
+ return`<h2>${gr}, ${e(me.name)}</h2><p style="margin:-6px 0 14px;color:var(--mut);font-size:14px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+<div class="cards"><button class="big y" onclick="goF({td:true})"><strong>${t.length}</strong>Aaj ki calls</button>
+<button class="big r" onclick="goF({od:true})"><strong>${od.length}</strong>Overdue calls</button>
+<button class="big o" onclick="goF({nr:true})"><strong>${nr.length}</strong>Call nahi uthai (dobara)</button>
+<button class="big h" onclick="goF({hot:true})"><strong>${hot.length}</strong>Hot leads</button></div>
+<button class="btn w" onclick="shopForm()">+ Nayi dukan ki visit darj karein</button>
 <h3>Overdue calls</h3>${list(od,'Koi overdue call nahi. Shabash!')}<h3>Aaj call karni hain</h3>${list(t,'Aaj koi call baqi nahi.')}
 <h3>Aane wali calls (agle 3 din)</h3>${list(up,'Agle 3 din mein koi call nahi.')}<h3>Aaj ki visits</h3>${list(vt,'Aaj koi visit darj nahi. + dabayein.')}`}
 
-/* ---------- Shops list ---------- */
-function filtered(){const q=F.q.toLowerCase();return vis().filter(s=>{
- if(q&&![s.name,s.owner,s.ownerPhone,s.tags,s.area,s.phones,s.wa].join(' ').toLowerCase().includes(q))return false;
- if(F.st&&s.status!=F.st)return false;if(F.lv&&s.interest!=F.lv)return false;if(F.ar&&s.area!=F.ar)return false;
- if(F.od&&urg(s).c!='r')return false;if(F.td&&urg(s).c!='y')return false;return true}).sort((a,b)=>closed(a)-closed(b)||byNext(a,b))}
-function shops(){const ar=[...new Set(D.shops.map(s=>s.area).filter(Boolean))];
- return`<h2>Tamam dukanein</h2><input placeholder="Naam, malik, phone, tag ya area se talash karein" value="${e(F.q)}" oninput="F.q=this.value;$('#list').innerHTML=listH()">
-<div class="filters">${S('fs','Status',[''].concat(D.statuses.map(x=>x.n)),F.st,"F.st=this.value;render()")}${S('fl','Dilchaspi (Interest)',['',...LV],F.lv,"F.lv=this.value;render()")}${S('fa','Area',['',...ar],F.ar,"F.ar=this.value;render()")}</div>
-<div class="chk"><label><input type="checkbox" ${F.od?'checked':''} onchange="F.od=this.checked;render()">Sirf overdue</label><label><input type="checkbox" ${F.td?'checked':''} onchange="F.td=this.checked;render()">Sirf aaj ki</label></div>
-<div class="acts np"><button class="btn g2" onclick="exportCSV()">Excel (CSV) export</button><button class="btn g2" onclick="print()">Print / PDF</button><label class="btn g2" style="margin:0;color:var(--ink)">CSV import karein<input type="file" accept=".csv" hidden onchange="importCSV(this.files[0])"></label></div>
+/* ---------- Dukanon ki list (cards ya table) ---------- */
+function filtered(){const q=F.q.toLowerCase().trim();const a=vis().filter(s=>{
+ if(q&&![s.name,s.owner,s.ownerPhone,s.phones,s.sitPh,s.tags,s.area,s.city,s.addr,s.type,s.svc,s.wa,s.ig,s.tt,lastFb(s)].join(' ').toLowerCase().includes(q))return false;
+ if(F.st&&s.status!=F.st)return false;if(F.lv&&s.interest!=F.lv)return false;if(F.ci&&s.city!=F.ci)return false;if(F.ct&&s.type!=F.ct)return false;
+ if(F.cs&&(s.callSt||'None')!=F.cs)return false;
+ if(F.od&&urg(s).c!='r')return false;if(F.td&&urg(s).c!='y')return false;if(F.nr&&s.callSt!='Not Received')return false;if(F.hot&&s.interest!='Hot')return false;return true});
+ const so={urgent:(x,y)=>closed(x)-closed(y)||byNext(x,y),name:(x,y)=>String(x.name).localeCompare(y.name),new:(x,y)=>(y.added||'')>(x.added||'')?1:-1,id:(x,y)=>x.id<y.id?-1:1};
+ return a.sort(so[F.sort]||so.urgent)}
+const uniq=k=>[...new Set(vis().map(s=>s[k]).filter(Boolean))].sort();
+const pairs=a=>[['','Sab'],...a.map(x=>[x,x])];
+const chip=(l,k)=>`<button class="chip ${F[k]?'on':''}" onclick="F.${k}=!F.${k};render()">${l}</button>`;
+function table(a){return`<div class="tw"><table><thead><tr><th>#</th><th>Dukan</th><th>Malik</th><th>Category</th><th>City</th><th>Phone</th><th>Status</th><th>Call</th><th>Agla follow-up</th><th>Feedback</th></tr></thead><tbody>${a.map((s,i)=>{const u=urg(s),p=phonesOf(s)[0];
+ return`<tr onclick="go('shop','${s.id}')"><td>${i+1}</td><td><b>${e(s.name)}</b></td><td>${e(s.owner)}</td><td>${e(s.type)}</td><td>${e(s.city||s.area)}</td><td>${p?`<a href="${tel(p)}" onclick="event.stopPropagation()">${e(p)}</a>`:''}</td><td><span class="bd ${stat(s.status).c}">${e(s.status)}</span></td><td>${callChip(s)}</td><td><span class="bd ${u.c}">${u.t}</span></td><td class="fbc">${e(lastFb(s))}</td></tr>`}).join('')}</tbody></table></div>`}
+const listH=()=>{const a=filtered();return`<p class="cnt">${a.length} dukanein</p>`+(a.length?(MODE=='table'?table(a):a.map(row).join('')):'<div class="empty">Koi dukan nahi mili. Filter hata dein ya + dabayein aur nayi dukan shamil karein.</div>')};
+function shops(){const open=F.st||F.lv||F.ci||F.ct||F.cs||F.sort!='urgent';
+ return`<div class="hrow"><h2>Dukanein</h2><div class="seg np"><button class="${MODE=='cards'?'on':''}" onclick="MODE='cards';render()">Cards</button><button class="${MODE=='table'?'on':''}" onclick="MODE='table';render()">Table</button></div></div>
+<input class="srch np" placeholder="Naam, malik, phone, city, services ya feedback se talash karein" value="${e(F.q)}" oninput="F.q=this.value;$('#list').innerHTML=listH()">
+<div class="chips np">${chip('Aaj ki calls','td')}${chip('Overdue','od')}${chip('Call nahi uthai','nr')}${chip('Hot','hot')}</div>
+<details class="np" ${open?'open':''}><summary>Mazeed filter aur tarteeb</summary><div class="filters">${SV('fs','Status',pairs(D.statuses.map(x=>x.n)),F.st,"F.st=this.value;render()")}${SV('fl','Dilchaspi (Interest)',pairs(LV),F.lv,"F.lv=this.value;render()")}${SV('fc','City',pairs(uniq('city')),F.ci,"F.ci=this.value;render()")}${SV('ft','Category',pairs(uniq('type')),F.ct,"F.ct=this.value;render()")}${SV('fk','Call ka natija',[['','Sab'],['Received','Call uthai'],['Not Received','Call nahi uthai'],['None','Abhi call nahi gayi']],F.cs,"F.cs=this.value;render()")}${SV('fo','Tarteeb',[['urgent','Urgent pehle'],['name','Naam (A-Z)'],['new','Naye pehle'],['id','ID']],F.sort,"F.sort=this.value;render()")}</div></details>
+<div class="acts np"><button class="btn g2" onclick="exportCSV()">Excel (CSV) export</button><button class="btn g2" onclick="print()">Print / PDF</button><label class="btn g2" style="margin:0;color:var(--ink)">Sheet import karein<input type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onchange="importFile(this.files[0]);this.value=''"></label></div>
 <div id="list">${listH()}</div>`}
-const listH=()=>{const a=filtered();return`<p style="font-size:13px;color:var(--mut)">${a.length} dukanein, sab se zyada overdue pehle</p>`+list(a,'Koi dukan nahi mili. Filter hata dein ya + dabayein aur nayi dukan shamil karein.')};
 
-/* ---------- Profile ---------- */
-function profile(id){const s=find(id);const u=urg(s),ph=s.ownerPhone||s.sitPh||(s.phones||'').split(',')[0],w=s.wa||ph;
- const tl=[...s.visits.map(x=>({...x,k:'v'})),...s.calls.map(x=>({...x,k:'c'}))].sort((a,b)=>(b.d+b.t)>(a.d+a.t)?1:-1);
- return`<button class="btn g2 np" onclick="go('shops')">&larr; Wapis</button>${s.pic?`<img class="pic" src="${s.pic}" alt="">`:''}
-<div class="box" style="border-left:6px solid var(--${u.c})"><h2 style="margin:0">${e(s.name)} <small style="color:var(--mut);font-size:14px">${s.id}</small></h2>
-<span class="bd ${stat(s.status).c}">${e(s.status)}</span><span class="bd ${(s.interest||'').toLowerCase()}">${e(s.interest)}</span><span class="bd ${u.c}">${u.t}</span>${stale(s)?'<span class="bd st">Purani: '+diff(td(),lastAct(s))+' din se koi activity nahi</span>':''}
-<div class="acts">${ph?`<a class="btn" href="tel:${e(ph)}">Call karein</a>`:''}${w?`<a class="btn wa" target="_blank" href="${wa(w)}">WhatsApp</a>`:''}<button class="btn g2" onclick="callForm('${s.id}')">Call likhein</button><button class="btn g2" onclick="visitModal('${s.id}')">Visit shamil karein</button></div></div>
-<div class="box"><div class="kv"><span>Visit ko kitne din hue</span><b>${ago(lastV(s))}</b><span>Akhri call ko kitne din hue</span><b>${ago(lastC(s))}</b><span>Kul calls</span><b>${s.calls.length}</b><span>Agla follow-up</span><b>${s.next||'-'}</b>
-${s.reason&&s.status=='Dilchaspi nahi'?`<span>Wajah</span><b>${e(s.reason)}</b>`:''}<span>Malik</span><b>${e(s.owner)} ${e(s.ownerPhone)}</b><span>Dukan par baithta hai</span><b>${e([s.sit,s.sitRel,s.sitPh].filter(Boolean).join(', '))||'-'}</b>
-<span>Dosre phone</span><b>${e(s.phones)||'-'}</b><span>Tag / dukan number</span><b>${e(s.tags)||'-'}</b><span>Area</span><b>${e(s.area)||'-'}</b><span>Pata</span><b>${/^http/.test(s.addr||'')?`<a href="${e(s.addr)}" target="_blank">Map kholein</a>`:e(s.addr)||'-'}</b>
-<span>Qisam</span><b>${e(s.type)}</b><span>Zimmedar</span><b>${e(s.assigned)}</b><span>Shamil kiya</span><b>${s.added} (${e(s.by)})</b></div></div>
+/* ---------- Dukan ka profile ---------- */
+function profile(id){const s=find(id),u=urg(s),ps=phonesOf(s),p=ps[0],w=s.wa||p,fb=lastFb(s);
+ const tl=[...s.visits.map(x=>({...x,k:'v'})),...s.calls.map(x=>({...x,k:'c'}))].sort((a,b)=>((b.d||'')+(b.t||''))>((a.d||'')+(a.t||''))?1:-1);
+ const mp=s.addr?(/^http/.test(s.addr)?s.addr:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(s.addr+' '+(s.city||''))):'';
+ const hn=x=>String(x).replace(/^@/,''),soc=[s.ig&&['Instagram','https://instagram.com/'+hn(s.ig)],s.tt&&['TikTok','https://www.tiktok.com/@'+hn(s.tt)],s.fbp&&['Facebook',/^http/.test(s.fbp)?s.fbp:'https://facebook.com/'+hn(s.fbp)],s.web&&['Website',/^http/.test(s.web)?s.web:'https://'+s.web]].filter(Boolean);
+ return`<button class="btn g2 np" onclick="go('shops')">&larr; Wapis</button><div style="height:10px"></div>${s.pic?`<img class="pic" src="${s.pic}" alt="">`:''}
+<div class="box" style="border-left:6px solid var(--${u.c})"><div class="rw">${avatar(s)}<div class="rm"><h2 style="margin:0">${e(s.name)}</h2><div class="s">${s.id}${s.type?' &middot; '+e(s.type):''}${s.city?' &middot; '+e(s.city):''}</div></div></div>
+<div style="margin-top:8px">${badges(s)}<span class="bd ${u.c}">${u.t}</span></div>
+<div class="acts">${p?`<a class="btn" href="${tel(p)}">${ICO.phone} Call karein</a>`:''}${w?`<a class="btn wa" target="_blank" href="${wa(w)}">${ICO.chat} WhatsApp</a>`:''}</div>
+<div class="acts np"><button class="btn g2" onclick="callForm('${s.id}','got')">Call uthai</button><button class="btn g2" onclick="callForm('${s.id}','no')">Call nahi uthai</button><button class="btn g2" onclick="visitModal('${s.id}')">Visit shamil karein</button></div></div>
+${fb?`<div class="box"><b>Akhri feedback</b><p style="margin:6px 0 0">${e(fb)}</p></div>`:''}
+<div class="box"><div class="kv"><span>Malik / contact</span><b>${e(s.owner)||'-'}</b>
+<span>Numbers</span><b>${ps.length?ps.map(x=>`<span class="ph"><a href="${tel(x)}">${e(x)}</a><a class="w" target="_blank" href="${wa(x)}">WA</a></span>`).join(''):'-'}</b>
+<span>Dukan par baithta hai</span><b>${e([s.sit,s.sitRel].filter(Boolean).join(', '))||'-'}</b>
+<span>Category</span><b>${e(s.type)||'-'}</b><span>Services / Variety</span><b>${e(s.svc)||'-'}</b>
+<span>City / Area</span><b>${e([s.city,s.area].filter(Boolean).join(' / '))||'-'}</b><span>Tag / dukan no.</span><b>${e(s.tags)||'-'}</b>
+<span>Pata</span><b>${/^http/.test(s.addr||'')?'':e(s.addr)}${mp?` <a href="${e(mp)}" target="_blank">Map par dekhein</a>`:(s.addr?'':'-')}</b>
+<span>Visit ko din</span><b>${ago(lastV(s))}</b><span>Akhri call</span><b>${ago(lastC(s))}</b><span>Kul calls</span><b>${s.calls.length}</b><span>Agla follow-up</span><b>${s.next||'-'}</b>
+${s.reason&&s.status=='Dilchaspi nahi'?`<span>Wajah</span><b>${e(s.reason)}</b>`:''}<span>Zimmedar</span><b>${e(s.assigned)||'-'}</b><span>Shamil kiya</span><b>${s.added||'-'} (${e(s.by)})</b></div></div>
+${soc.length||s.soc?`<div class="box soc"><b>Social media</b><br>${soc.map(x=>`<a href="${e(x[1])}" target="_blank">${x[0]}</a>`).join('')}${s.soc?`<div class="s">${e(s.soc)}</div>`:''}</div>`:''}
 <div class="acts np"><button class="btn g2" onclick="shopForm('${s.id}')">Dukan edit karein</button><button class="btn g2" onclick="print()">Profile print karein</button>${me.role=='admin'?`<button class="btn dg" onclick="delShop('${s.id}')">Delete karein</button>`:''}</div>
-<h3>Tareekh (Timeline)</h3><div class="tl">${tl.map(x=>x.k=='v'?`<div><b>Visit</b> <small>${x.d} ${x.t}</small><br>Mile: ${e(x.met)||'-'} &middot; Demo: ${e(x.demo)} &middot; ${e(x.prod)}${x.price?' &middot; Qeemat '+e(x.price):''}<br>Time manga: ${e(x.ask)} &middot; ${e(x.lv)}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}</div>`
- :`<div><b>Call</b> <small>${x.d} ${x.t}</small><br>${e(x.out)}${x.who?' &middot; '+e(x.who):''}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}${x.next?'<br><small>Agla: '+x.next+'</small>':''}</div>`).join('')||'<div class="empty">Abhi koi history nahi.</div>'}</div>`}
+<h3>Tareekh (Timeline)</h3><div class="tl">${tl.map(x=>x.k=='v'?`<div><b>Visit</b> <small>${x.d} ${x.t||''}</small><br>Mile: ${e(x.met)||'-'} &middot; Demo: ${e(x.demo)} &middot; ${e(x.prod)}${x.price?' &middot; Qeemat '+e(x.price):''}<br>Time manga: ${e(x.ask)} &middot; ${e(x.lv)}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}</div>`
+ :`<div><b>Call</b> <small>${x.d} ${x.t||''}</small><br>${e(x.out)}${x.who?' &middot; '+e(x.who):''}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}${x.next?'<br><small>Agla: '+x.next+'</small>':''}</div>`).join('')||'<div class="empty">Abhi koi history nahi.</div>'}</div>`}
 function delShop(id){if(confirm('Kya yeh dukan aur is ki saari history delete karni hai?')){
  db.collection('shops').doc(id).delete().catch(er=>toast('Delete nahi hua ('+(er.code||er.message)+')'));D.shops=D.shops.filter(s=>s.id!=id);go('shops')}}
 
 /* ---------- Forms ---------- */
 function visitFields(s){const sts=D.statuses.map(x=>x.n);return`${I('vm','Jis se mile (naam, rishta, phone)','')}${S('vd','Demo dikhaya?',['Haan','Nahi'])}${S('vp','Konsi product dikhai',PRODS)}${I('vpr','Qeemat ki baat')}
 ${S('va','Dukandaar ne kitna time manga',Object.keys(ASK),'Kal','setAsk()')}${I('vx','Agli follow-up ki tareekh',add(td(),1),'date')}${S('vl','Dilchaspi ka level',LV,s&&s.interest||'Warm')}${S('vs','Status',sts,s&&s.status||'Nayi Visit')}
-${T('vf','Dukandaar ne kya kaha?')}${T('vn','Notes')}${S('vr','Wajah (sirf agar Dilchaspi nahi)',REAS)}`}
+${T('vf','Dukandaar ne kya kaha? (Feedback / raaye)')}${T('vn','Notes')}${S('vr','Wajah (sirf agar Dilchaspi nahi)',REAS)}`}
 const setAsk=()=>$('#vx').value=add(td(),ASK[v('va')]);
 function applyVisit(s){const n=new Date();s.visits.unshift({d:td(),t:n.toTimeString().slice(0,5),met:v('vm'),demo:v('vd'),prod:v('vp'),price:v('vpr'),ask:v('va'),lv:v('vl'),fb:v('vf'),notes:v('vn')});
  s.status=v('vs');s.interest=v('vl');s.next=v('vx');if(s.status=='Dilchaspi nahi')s.reason=v('vr')}
 function visitModal(id){modal(`<h2>Visit shamil karein</h2>${visitFields(find(id))}<button class="btn w" onclick="applyVisit(find('${id}'));persist(find('${id}'));modal();render();toast('Visit save ho gayi')">Visit save karein</button>`)}
-function shopForm(id){const s=id?find(id):{},ed=!!id,names=D.users.map(u=>u.name);modal(`<h2>${ed?'Dukan edit karein':'Nayi dukan ki visit'}</h2>${I('n','Dukan ka naam *',s.name)}${I('tg','Tag / dukan number',s.tags)}${I('ar','Area / market / shehar',s.area)}${I('ow','Malik ka naam',s.owner)}${I('op','Malik ka phone',s.ownerPhone,'tel')}${S('ty','Dukan ki qisam',TYPES,s.type)}
+function shopForm(id){const s=id?find(id):{},ed=!!id,names=D.users.map(u=>u.name);modal(`<h2>${ed?'Dukan edit karein':'Nayi dukan ki visit'}</h2>${I('n','Dukan / Boutique ka naam *',s.name)}${S('ty','Category / Deal Type',['',...CATS],s.type)}${I('ow','Malik / Contact person',s.owner)}${I('op','Contact numbers (kai hon to comma se alag karein)',[s.ownerPhone,s.phones].filter(Boolean).join(', '))}${I('ci','City',s.city)}${I('ar','Area / market',s.area)}${I('tg','Tag / dukan number',s.tags)}
+${T('sv','Services / Variety (dukan kya kya deti hai)',s.svc)}${I('ad','Mukammal pata ya Google Maps link',s.addr)}
 ${ed?'':'<h3>Is dafa ki visit</h3>'+visitFields()}
-<details><summary>Mazeed tafseel (zaroori nahi)</summary>${I('ad','Pata ya Google Maps link',s.addr)}${I('sn','Dukan par baithne wala: naam',s.sit)}${I('sr','Rishta (beta, bhai, staff)',s.sitRel)}${I('sp','Us ka phone',s.sitPh,'tel')}${I('ph','Dukan ke dosre phone (comma se alag karein)',s.phones)}${I('wa','WhatsApp number',s.wa,'tel')}${S('as','Zimmedar',names.length?names:[me.name],s.assigned||me.name)}
+<details><summary>Mazeed tafseel (zaroori nahi)</summary>${I('sn','Dukan par baithne wala: naam',s.sit)}${I('sr','Rishta (beta, bhai, staff)',s.sitRel)}${I('sp','Us ka phone',s.sitPh,'tel')}${I('wa','WhatsApp number',s.wa,'tel')}${I('ig','Instagram (@naam)',s.ig)}${I('tt','TikTok (@naam)',s.tt)}${I('fbp','Facebook (naam ya link)',s.fbp)}${I('wb','Website',s.web)}${S('as','Zimmedar',names.length?names:[me.name],s.assigned||me.name)}
 <label>Dukan ki tasveer<input id="pic" type="file" accept="image/*" capture="environment"></label></details><button class="btn w" onclick="saveShop('${id||''}')">Dukan save karein</button>`)}
 const pic=f=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,700/im.width),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.7))};im.src=fr.result};fr.readAsDataURL(f)});
 async function saveShop(id){const n=v('n').trim();if(!n)return toast('Dukan ka naam likhein');if(saving)return;saving=true;
@@ -184,33 +313,42 @@ async function saveShop(id){const n=v('n').trim();if(!n)return toast('Dukan ka n
   const f=$('#pic').files[0],pc=f?await pic(f):null,sid=id||await nextId();
   const s=id?find(id):{id:sid,visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm'};
   if(!s)return;
-  Object.assign(s,{name:n,tags:v('tg'),area:v('ar').trim(),owner:v('ow'),ownerPhone:v('op'),type:v('ty'),addr:v('ad'),sit:v('sn'),sitRel:v('sr'),sitPh:v('sp'),phones:v('ph'),wa:v('wa'),assigned:v('as')});
+  const ps=parsePh(v('op'));
+  Object.assign(s,{name:n,type:v('ty'),owner:v('ow'),ownerPhone:ps[0]||'',phones:ps.slice(1).join(', '),city:v('ci').trim(),area:v('ar').trim(),tags:v('tg'),svc:v('sv'),addr:v('ad'),sit:v('sn'),sitRel:v('sr'),sitPh:v('sp'),wa:v('wa'),ig:v('ig'),tt:v('tt'),fbp:v('fbp'),web:v('wb'),assigned:v('as')});
   if(pc)s.pic=pc;
   if(!id){applyVisit(s);D.shops.push(s)}
   await persist(s);modal();go('shop',s.id)
  }catch(er){toast('Save nahi hua ('+(er.code||er.message)+'). Internet check karein.')}finally{saving=false}}
-function callForm(id){const s=find(id),sts=D.statuses.map(x=>x.n);modal(`<h2>Call likhein: ${e(s.name)}</h2>${I('cw','Call kis ne uthai?')}${S('co','Natija (Outcome)',OUT,'Phone utha, baat hui','onOut()')}${T('cf','Dukandaar ne kya kaha?')}${T('cn','Notes')}
-${I('cx','Agli follow-up ki tareekh',s.next||add(td(),1),'date')}${S('cs','Call ke baad status',sts,s.status)}${S('cr','Wajah (sirf agar Dilchaspi nahi)',REAS)}<button class="btn w" onclick="saveCall('${id}')">Call save karein</button>`)}
-function onOut(){if(v('co')=='Phone nahi uthaya'){$('#cs').value='Call nahi uthai';$('#cx').value=add(td(),1)}}
+function callForm(id,pre){const s=find(id),sts=D.statuses.map(x=>x.n),no=pre=='no';modal(`<h2>${no?'Call nahi uthai':pre=='got'?'Call uthai':'Call likhein'}: ${e(s.name)}</h2>${I('cw','Call kis ne uthai?',no?'':s.owner)}${S('co','Natija (Outcome)',OUT,no?OUT[1]:OUT[0],'onOut()')}${T('cf','Dukandaar ne kya kaha? (Feedback / raaye)')}${T('cn','Notes')}
+${I('cx','Agli follow-up ki tareekh',no?add(td(),1):(s.next&&s.next>=td()?s.next:add(td(),1)),'date')}${S('cs','Call ke baad status',sts,no?'Call nahi uthai':s.status)}${S('cr','Wajah (sirf agar Dilchaspi nahi)',REAS)}<button class="btn w" onclick="saveCall('${id}')">Call save karein</button>`)}
+function onOut(){if(v('co')==OUT[1]){$('#cs').value='Call nahi uthai';$('#cx').value=add(td(),1)}}
 function saveCall(id){const s=find(id);s.calls.unshift({d:td(),t:new Date().toTimeString().slice(0,5),who:v('cw'),out:v('co'),fb:v('cf'),notes:v('cn'),next:v('cx')});
+ if(v('co')==OUT[0])s.callSt='Received';else if(v('co')==OUT[1])s.callSt='Not Received';
  s.status=v('cs');s.next=v('cx');if(s.status=='Dilchaspi nahi')s.reason=v('cr');persist(s);modal();render();toast('Call save ho gayi')}
 
 /* ---------- Dashboard ---------- */
+function donut(rows,total){const R=rows.filter(r=>r[1]>0);if(!total||!R.length)return'<div class="empty">Abhi koi data nahi.</div>';let a=0;
+ const seg=R.map(r=>{const p=r[1]/total*100,x=`${r[2]} ${a}% ${a+p}%`;a+=p;return x});
+ return`<div class="dn"><div class="ring" style="background:conic-gradient(${seg.join(',')})"><span>${total}</span></div><div class="lg">${R.map(r=>`<div><i style="background:${r[2]}"></i>${e(r[0])} <b>${r[1]}</b></div>`).join('')}</div></div>`}
 function dash(){const A=vis(),n=td(),wk=add(n,-6),mo=n.slice(0,7),calls=A.flatMap(s=>s.calls),cnt=(a,f)=>a.filter(f).length;
  const bars=(rows,max)=>rows.map(r=>`<div class="bar"><b>${e(r[0])}</b><i style="width:${Math.max(2,r[1]/(max||1)*55)}%"></i>${r[1]}</div>`).join('')||'<div class="empty">Abhi koi data nahi.</div>';
  const days=[...Array(7)].map((_,i)=>{const d=add(n,i-6);return[d.slice(5),A.reduce((t,s)=>t+cnt(s.visits,x=>x.d==d),0)]});
  const by=k=>{const m={};A.forEach(s=>{const x=s[k]||'Koi nahi';m[x]=(m[x]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
- const stc=D.statuses.map(x=>[x.n,cnt(A,s=>s.status==x.n)]),agreed=cnt(A,s=>s.status=='Razi ho gaye');
+ const stc=D.statuses.map(x=>[x.n,cnt(A,s=>s.status==x.n),COL[x.c]||COL.x]),agreed=cnt(A,s=>s.status=='Razi ho gaye');
+ const got=cnt(A,s=>s.callSt=='Received'),nr=cnt(A,s=>s.callSt=='Not Received');
  const lost={};A.filter(s=>s.status=='Dilchaspi nahi').forEach(s=>{const r=s.reason||'Wajah nahi likhi';lost[r]=(lost[r]||0)+1});
  const hot=A.filter(s=>!closed(s)&&s.interest=='Hot');
- return`<h2>Dashboard</h2><div class="cards"><div class="big"><strong>${A.length}</strong>Dukanein visit ki</div><div class="big"><strong>${cnt(A,s=>s.added>=wk)}</strong>Is hafte nayi</div><div class="big"><strong>${cnt(A,s=>s.added.slice(0,7)==mo)}</strong>Is mahine nayi</div><div class="big"><strong>${A.length?Math.round(agreed/A.length*100):0}%</strong>Conversion</div>
-<div class="big"><strong>${cnt(calls,c=>c.d==n)}</strong>Aaj ki calls</div><div class="big"><strong>${cnt(calls,c=>c.d>=wk)}</strong>Is hafte ki calls</div><div class="big"><strong>${cnt(calls,c=>c.d.slice(0,7)==mo)}</strong>Is mahine ki calls</div><div class="big r"><strong>${cnt(A,s=>urg(s).c=='r')}</strong>Overdue</div></div>
-<h3>Rozana visits (pichle 7 din)</h3><div class="box">${bars(days,Math.max(...days.map(d=>d[1])))}</div><h3>Status ki tafseel</h3><div class="box">${bars(stc,A.length)}</div>
-<h3>Dukanon ne "nahi" kyun kaha</h3><div class="box">${bars(Object.entries(lost),A.length)}</div><h3>Area ke mutabiq dukanein</h3><div class="box">${bars(by('area'),A.length)}</div><h3>Staff ki karkardagi (zimmedar / razi)</h3><div class="box">${bars(by('assigned').map(r=>[r[0]+' ('+cnt(A,s=>s.assigned==r[0]&&s.status=='Razi ho gaye')+' razi)',r[1]]),A.length)}</div>
+ return`<h2>Dashboard</h2><div class="cards"><div class="big b"><strong>${A.length}</strong>Kul dukanein</div><div class="big b"><strong>${cnt(A,s=>(s.added||'')>=wk)}</strong>Is hafte nayi</div><div class="big b"><strong>${cnt(A,s=>(s.added||'').slice(0,7)==mo)}</strong>Is mahine nayi</div><div class="big g"><strong>${A.length?Math.round(agreed/A.length*100):0}%</strong>Conversion (razi)</div>
+<div class="big y"><strong>${cnt(calls,c=>c.d==n)}</strong>Aaj ki calls</div><div class="big y"><strong>${cnt(calls,c=>c.d>=wk)}</strong>Is hafte ki calls</div><div class="big y"><strong>${cnt(calls,c=>(c.d||'').slice(0,7)==mo)}</strong>Is mahine ki calls</div><div class="big r"><strong>${cnt(A,s=>urg(s).c=='r')}</strong>Overdue</div></div>
+<h3>Status ki tafseel</h3><div class="box">${donut(stc,A.length)}</div>
+<h3>Call ka natija</h3><div class="box">${donut([['Call uthai',got,COL.g],['Call nahi uthai',nr,COL.o],['Abhi call nahi gayi',A.length-got-nr,COL.x]],A.length)}</div>
+<h3>Rozana visits (pichle 7 din)</h3><div class="box">${bars(days,Math.max(...days.map(d=>d[1])))}</div>
+<h3>City ke mutabiq dukanein</h3><div class="box">${bars(by('city'),A.length)}</div><h3>Category ke mutabiq</h3><div class="box">${bars(by('type'),A.length)}</div>
+<h3>Dukanon ne "nahi" kyun kaha</h3><div class="box">${bars(Object.entries(lost),A.length)}</div><h3>Staff ki karkardagi (zimmedar / razi)</h3><div class="box">${bars(by('assigned').map(r=>[r[0]+' ('+cnt(A,s=>s.assigned==r[0]&&s.status=='Razi ho gaye')+' razi)',r[1]]),A.length)}</div>
 <h3>Hot leads (zyada dilchasp)</h3>${list(hot,'Abhi koi hot lead nahi.')}`}
 
 /* ---------- Settings ---------- */
-function settings(){const ad=me.role=='admin';return`<h2>Settings</h2>${ad?`<div class="box"><b>Status</b><p style="font-size:13px;color:var(--mut)">Status ka naam badlein ya naya shamil karein. "Razi ho gaye" aur "Dilchaspi nahi" dukan ko band kar dete hain.</p>${D.statuses.map((x,i)=>`<div style="display:flex;justify-content:space-between;margin:6px 0"><span class="bd ${x.c}">${e(x.n)}</span><button class="btn g2" style="padding:6px 12px" onclick="renStatus(${i})">Naam badlein</button></div>`).join('')}
+function settings(){const ad=me.role=='admin';return`<h2>Settings</h2>${ad?`<div class="box"><b>Status</b><p style="font-size:13px;color:var(--mut)">Status ka naam badlein ya naya shamil karein. "Razi ho gaye" aur "Dilchaspi nahi" dukan ko band kar dete hain.</p>${D.statuses.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span class="bd ${x.c}">${e(x.n)}</span><button class="btn g2" style="padding:6px 12px" onclick="renStatus(${i})">Naam badlein</button></div>`).join('')}
 <button class="btn g2 w" onclick="addStatus()">Naya status</button></div>
 <div class="box"><b>Staff ke login</b>${D.users.map(u=>`<div class="kv" style="margin-top:6px"><span>${e(u.role)}</span><b>${e(u.name)} (${e(u.email)})</b></div>`).join('')}${I('nu','Staff ka naam')}${I('nn','Staff ki email','','email')}${I('np','Password (kam az kam 6 harf)')}<button class="btn g2 w" onclick="addUser()">Staff shamil karein</button></div>
 <div class="box">${I('sd','Itne din activity na ho to "Purani" dikhayein',D.stale,'number')}<button class="btn g2 w" onclick="D.stale=+v('sd')||7;saveSet();toast('Save ho gaya')">Save karein</button></div>`:''}
@@ -236,24 +374,43 @@ async function restore(f){if(!f)return;
   const cu=await db.doc('settings/main').get(),up={seq:Math.max(mx,(cu.exists&&cu.data().seq)||0)};if(t.statuses)up.statuses=t.statuses;if(t.stale)up.stale=t.stale;
   await db.doc('settings/main').set(up,{merge:true});toast(t.shops.length+' dukanein wapis lag gayin')
  }catch(er){toast('Yeh sahi backup file nahi')}}
-function exportCSV(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',h=['ID','Shop','Tag','Area','Owner','Phone','Type','Status','Interest','Next follow-up','Visits','Calls','Last visit','Last call','Assigned'];
- dl('shops-'+td()+'.csv','\ufeff'+[h,...filtered().map(s=>[s.id,s.name,s.tags,s.area,s.owner,s.ownerPhone,s.type,s.status,s.interest,s.next,s.visits.length,s.calls.length,lastV(s),lastC(s),s.assigned])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
-async function importCSV(f){if(!f)return;
- try{const t=await f.text(),L=t.replace(/^\ufeff/,'').split(/\r?\n/).filter(Boolean),H=L.shift().split(',').map(x=>x.trim().toLowerCase().replace(/"/g,'')),rows=[];
-  L.forEach(l=>{const c=l.split(',').map(x=>x.trim().replace(/^"|"$/g,'')),g=k=>c[H.indexOf(k)]||'';if(!g('name'))return;
-   rows.push({name:g('name'),owner:g('owner'),ownerPhone:g('phone'),area:g('area'),tags:g('tag'),type:'Dosri',visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm',assigned:me.name})});
-  if(!rows.length)return toast('CSV mein koi dukan nahi mili (columns: name, owner, phone, area, tag)');
-  const st=await reserveIds(rows.length);rows.forEach((r,i)=>r.id='S-'+String(st+i+1).padStart(3,'0'));
-  await batchSet(rows);toast(rows.length+' dukanein import hui')
- }catch(er){toast('Import nahi hua ('+(er.code||er.message)+')')}}
+
+/* ---------- Export (aap ki sheet jaisa) aur Import ---------- */
+function exportCSV(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"',
+ h=['Sr. No.','Dukaan / Boutique Ka Naam','Malik / Contact Person','Category / Deal Type','Services / Variety','Mukammal Address','City','Contact Numbers','Social Media / Website','Call Received / Not Received','FeedBack','Status','Interest','Next follow-up','Visits','Calls','Last visit','Last call','Assigned','ID'];
+ const soc=s=>[s.tt&&'TikTok: '+s.tt,s.ig&&'IG: '+s.ig,s.fbp&&'FB: '+s.fbp,s.web,s.soc].filter(Boolean).join(' | ');
+ dl('shops-'+td()+'.csv','﻿'+[h,...filtered().map((s,i)=>[i+1,s.name,s.owner,s.type,s.svc,s.addr,s.city,phonesOf(s).join(', '),soc(s),s.callSt||'',lastFb(s),s.status,s.interest,s.next,s.visits.length,s.calls.length,lastV(s),lastC(s),s.assigned,s.id])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('Excel reader load nahi hua'));document.head.appendChild(s)});
+async function importFile(f){if(!f)return;
+ try{let rows;
+  if(/\.xlsx?$/i.test(f.name)){await loadXLSX();const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''}).filter(r=>r.some(c=>String(c).trim()))}
+  else rows=parseCSV((await f.text()).replace(/^﻿/,''));
+  await importRows(rows)
+ }catch(er){toast('Import nahi hua ('+(er.code||er.message)+'). File ko CSV (UTF-8) mein save karke dobara try karein.')}}
+async function importRows(rows){if(rows.length<2)return toast('File mein data nahi mila');
+ const H=rows[0].map(colOf);if(H.indexOf('name')<0)return toast('"Dukaan ka Naam" wala column nahi mila. Pehli row mein headers honi chahiye.');
+ const have=new Set(D.shops.map(s=>nk(s.name))),out=[];let skip=0;
+ rows.slice(1).forEach(r=>{const g=k=>{const i=H.indexOf(k);return i<0?'':na(r[i])},name=g('name');if(!name)return;
+  if(have.has(nk(name))){skip++;return}have.add(nk(name));
+  const ps=parsePh(g('phones')),soc=parseSoc(g('social')),cl=callOf(g('call')),fb=g('fb');
+  const s={name,owner:g('owner'),type:g('cat'),svc:g('svc'),addr:g('addr'),city:g('city'),area:g('area'),tags:g('tags'),ownerPhone:ps[0]||'',phones:ps.slice(1).join(', '),wa:g('wa'),ig:soc.ig,tt:soc.tt,fbp:soc.fbp,web:soc.web,soc:soc.rest,visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm',assigned:me.name};
+  if(cl)s.callSt=cl;
+  const st=D.statuses.find(x=>nk(x.n)==nk(g('status')));if(st)s.status=st.n;
+  const lv=LV.find(x=>nk(x)==nk(g('interest')));if(lv)s.interest=lv;
+  if(cl||fb){const nx=add(td(),cl=='Not Received'?1:2);s.calls.push({d:td(),t:new Date().toTimeString().slice(0,5),who:cl=='Received'?s.owner:'',out:cl=='Not Received'?OUT[1]:cl=='Received'?OUT[0]:'Sheet ka feedback',fb,notes:'Sheet se import',next:nx});s.next=nx;if(cl=='Not Received'&&s.status=='Nayi Visit')s.status='Call nahi uthai'}
+  out.push(s)});
+ if(!out.length)return toast(skip?skip+' dukanein pehle se mojood hain, naya kuch nahi mila':'Koi dukan nahi mili');
+ if(!confirm(out.length+' nayi dukanein import karni hain?'+(skip?'\n('+skip+' pehle se mojood hain, wo skip hongi)':'')))return;
+ const st=await reserveIds(out.length);out.forEach((s,i)=>s.id='S-'+String(st+i+1).padStart(3,'0'));
+ await batchSet(out);toast(out.length+' dukanein import ho gayin'+(skip?' ('+skip+' skip)':''))}
 
 /* ---------- Render ---------- */
 function render(){
  if(!ready){$('#app').innerHTML='<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Load ho raha hai...</p></div>';return}
  if(!me){$('#app').innerHTML=loginView();return}
- if(view=='shop'&&!find(cur))view='home';
+ if(view=='shop'&&!find(cur))view='shops';
  const b=view=='home'?home():view=='shops'?shops():view=='dash'?dash():view=='set'?settings():profile(cur);
- $('#app').innerHTML=`<header><b>Boss<i>code</i></b><span>${e(me.name)}</span></header><main>${b}</main><button class="fab" onclick="shopForm()" aria-label="Dukan ya visit shamil karein">+</button>
-<nav>${[['home','Aaj'],['shops','Dukanein'],['dash','Dashboard'],['set','Settings']].map(x=>`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</nav>`}
+ $('#app').innerHTML=`<header><b>Boss<i>code</i></b><span>${e(me.name)}</span></header><main>${b}</main><button class="fab np" onclick="shopForm()" aria-label="Dukan ya visit shamil karein">+</button>
+<nav class="np"><div class="nl">Boss<i>code</i></div>${[['home','Aaj',ICO.home],['shops','Dukanein',ICO.shops],['dash','Dashboard',ICO.dash],['set','Settings',ICO.set]].map(x=>`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[2]}${x[1]}</button>`).join('')}</nav>`}
 render();
 </script></body></html>
