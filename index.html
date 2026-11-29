@@ -79,13 +79,27 @@ td a{color:var(--brand2);font-weight:600;text-decoration:none;white-space:nowrap
 @media(min-width:700px){.sheet{border-radius:20px;margin:auto}#modal{align-items:center}}
 @media(min-width:900px){
  body{padding:0 0 24px 210px}
- nav{top:0;right:auto;bottom:auto;width:210px;height:100vh;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--ln);padding:14px 10px;gap:4px}
+ nav{top:0;right:auto;bottom:auto;width:210px;height:100vh;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--ln);padding:14px 10px;gap:4px;overflow-y:auto;overflow-x:hidden}
  nav .nl{display:block;font-size:22px;font-weight:800;padding:8px 12px 18px}nav .nl i{font-style:normal;color:var(--brand)}
+ nav .ng{display:block;font-size:11px;letter-spacing:.7px;color:var(--mut);padding:14px 14px 4px;text-transform:uppercase}
  nav button{flex:none;flex-direction:row;font-size:15px;gap:12px;padding:12px 14px;border-radius:10px;text-align:left}nav button.on{background:#e6f4f5}
  header b{display:none}header{justify-content:flex-end}
  .fab{bottom:26px}main{max-width:1180px}
  .cards{grid-template-columns:repeat(4,1fr)}.filters{grid-template-columns:repeat(3,1fr)}
 }
+nav .ng{display:none}
+@media(max-width:899px){nav{overflow-x:auto}nav button{flex:none;min-width:80px}}
+.alert{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fdecec;border:1px solid #f3b8b8;border-radius:12px;padding:12px 14px;margin-bottom:14px}.alert b{color:#a31515}.alert span{display:block;font-size:13px;color:#7a2a2a}
+.dg2{display:grid;gap:14px;grid-template-columns:1fr}@media(min-width:1000px){.dg2{grid-template-columns:2fr 1fr}}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hd a{font-size:13px;color:var(--brand2);cursor:pointer;font-weight:600}
+.sc{padding:9px 12px;border-left:4px solid var(--ln);margin-bottom:8px;cursor:pointer;font-size:14px;background:#fafcfd;border-radius:0 8px 8px 0}.sc.r{border-color:var(--r)}.sc.y{border-color:var(--y)}.sc.b{border-color:var(--b)}.sc small{display:block;color:var(--mut)}
+.sheet.wide{max-width:940px}
+.pm{position:fixed;background:#fff;border-radius:10px;box-shadow:0 8px 30px #0005;z-index:40;min-width:170px;overflow:hidden}.pm button,.pm a{display:flex;gap:9px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:11px 14px;font:inherit;cursor:pointer;color:var(--ink);text-decoration:none}.pm button:hover,.pm a:hover{background:#f1f5f8}.pm .ic{color:var(--brand2)}.pm .dgr{color:var(--r)}
+.kb{border:0;background:#eef2f5;border-radius:8px;width:32px;height:32px;font-size:18px;cursor:pointer}
+tr.r td{background:#fff3f3}tr.y td{background:#fffbee}tr.g td{background:#f3faf3}
+@media(max-width:699px){.tw table{min-width:720px}.hrow{flex-wrap:wrap;gap:8px}.sheet.wide{max-width:100%}.alert .btn{width:100%}}
+.tb{display:inline-flex;gap:6px;align-items:center;margin:0;border:1px solid var(--ln);background:#fff;border-radius:8px;padding:7px 11px;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap}.tb:hover{background:#f1f5f8}.tb .ic{width:15px;height:15px;vertical-align:middle}.tb.pri{background:var(--brand);color:#fff;border-color:var(--brand)}
+.tbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 @media print{header,nav,.fab,.acts,.np{display:none!important}body{background:#fff;padding:0}.box,.row{box-shadow:none;border:1px solid #ddd}}
 </style></head><body>
 <div id="app"></div><div id="modal"></div>
@@ -127,7 +141,7 @@ function urg(s){if(closed(s))return{c:'x',t:'Band'};const d=s.next?diff(s.next,t
  if(!s.calls.length)return{c:'b',t:'Nayi - abhi call nahi gayi'};if(d>0)return{c:'g',t:d+' din baad'};return{c:'b',t:'Follow-up ki tareekh nahi'}}
 const stale=s=>!closed(s)&&lastAct(s)&&diff(td(),lastAct(s))>D.stale;
 const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),3400)};
-function modal(h){const m=$('#modal');m.innerHTML=h?'<div class="sheet"><button class="x" onclick="modal()">&times;</button>'+h+'</div>':'';m.style.display=h?'flex':'none'}
+function modal(h,w){const m=$('#modal');m.innerHTML=h?'<div class="sheet'+(w?' wide':'')+'"><button class="x" onclick="modal()">&times;</button>'+h+'</div>':'';m.style.display=h?'flex':'none'}
 const I=(id,l,val,t,ph)=>`<label>${l}<input id="${id}" type="${t||'text'}" value="${e(val)}" placeholder="${ph||''}"></label>`;
 const S=(id,l,o,val,oc)=>{const L=val&&!o.includes(val)?[...o,val]:o;return`<label>${l}<select id="${id}" ${oc?'onchange="'+oc+'"':''}>${L.map(x=>`<option ${x==val?'selected':''}>${e(x)}</option>`).join('')}</select></label>`};
 const SV=(id,l,o,val,oc)=>`<label>${l}<select id="${id}" ${oc?'onchange="'+oc+'"':''}>${o.map(x=>`<option value="${e(x[0])}" ${x[0]==val?'selected':''}>${e(x[1])}</option>`).join('')}</select></label>`;
@@ -141,7 +155,13 @@ const ICO={
  dash:IC('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
  set:IC('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
  phone:IC('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>'),
- chat:IC('<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>')};
+ chat:IC('<path d="M21 12a9 9 0 0 1-13.4 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/>'),
+ clip:IC('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),clock:IC('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),srch:IC('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),users:IC('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 5"/>'),
+ dl:IC('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),up:IC('<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>'),plus:IC('<path d="M12 5v14M5 12h14"/>'),
+ pr:IC('<path d="M7 9V3h10v6M7 17H5a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/>'),
+ edit:IC('<path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/>'),tr:IC('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')};
+const TB={xl:f=>`<button class="tb" title="Excel (CSV) export" onclick="${f}">${ICO.dl}Excel</button>`,pr:`<button class="tb" title="Print / PDF" onclick="print()">${ICO.pr}PDF</button>`,
+ imp:`<label class="tb" title="Sheet (Excel / CSV) import karein">${ICO.up}Import<input type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onchange="importFile(this.files[0]);this.value=''"></label>`};
 
 /*PURE-START*/
 /* ===== SHEET IMPORT KE HELPER (Excel / CSV parhne ke liye) ===== */
@@ -234,17 +254,21 @@ ${p?`<div class="qa" onclick="event.stopPropagation()"><a class="qb" href="${tel
 const list=(a,m)=>a.length?a.map(row).join(''):`<div class="empty">${m}</div>`;
 const byNext=(a,b)=>(a.next||'9')<(b.next||'9')?-1:1;
 
-/* ---------- Home ---------- */
-function home(){const o=vis().filter(s=>!closed(s)),od=o.filter(s=>urg(s).c=='r').sort(byNext),t=o.filter(s=>urg(s).c=='y'),nr=o.filter(s=>s.callSt=='Not Received'),hot=o.filter(s=>s.interest=='Hot'),
- up=o.filter(s=>s.next&&diff(s.next,td())>0&&diff(s.next,td())<=3).sort(byNext),vt=vis().filter(s=>lastV(s)==td()),hr=new Date().getHours(),gr=hr<12?'Subah bakhair':hr<17?'Assalam o Alaikum':'Shaam bakhair';
+/* ---------- Dashboard (sirf khulasa) ---------- */
+function home(){const o=vis().filter(s=>!closed(s)),od=o.filter(s=>urg(s).c=='r').sort(byNext),t=o.filter(s=>urg(s).c=='y'),nr=o.filter(s=>s.callSt=='Not Received'),vt=vis().filter(s=>lastV(s)==td()),
+ hr=new Date().getHours(),gr=hr<12?'Subah bakhair':hr<17?'Assalam o Alaikum':'Shaam bakhair';
+ const rv=vis().flatMap(s=>s.visits.map((x,i)=>({s,x,id:s.id+'-V'+(s.visits.length-i)}))).sort((a,b)=>((b.x.d||'')+(b.x.t||''))>((a.x.d||'')+(a.x.t||''))?1:-1).slice(0,8);
+ const sc=[...od.map(s=>['Call',s,'r']),...t.map(s=>['Call',s,'y']),...vt.map(s=>['Visit',s,'b'])];
  return`<h2>${gr}, ${e(me.name)}</h2><p style="margin:-6px 0 14px;color:var(--mut);font-size:14px">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</p>
+${od.length?`<div class="alert"><div><b>${od.length} dukanon ki call overdue hai (Needs a look)</b><span>In ko foran call karein, ye intezar kar rahi hain.</span></div><button class="btn dg" onclick="goF({od:true})">Dekhein</button></div>`:''}
 <div class="cards"><button class="big y" onclick="goF({td:true})"><strong>${t.length}</strong>Aaj ki calls</button>
 <button class="big r" onclick="goF({od:true})"><strong>${od.length}</strong>Overdue calls</button>
-<button class="big o" onclick="goF({nr:true})"><strong>${nr.length}</strong>Call nahi uthai (dobara)</button>
-<button class="big h" onclick="goF({hot:true})"><strong>${hot.length}</strong>Hot leads</button></div>
-<button class="btn w" onclick="shopForm()">+ Nayi dukan ki visit darj karein</button>
-<h3>Overdue calls</h3>${list(od,'Koi overdue call nahi. Shabash!')}<h3>Aaj call karni hain</h3>${list(t,'Aaj koi call baqi nahi.')}
-<h3>Aane wali calls (agle 3 din)</h3>${list(up,'Agle 3 din mein koi call nahi.')}<h3>Aaj ki visits</h3>${list(vt,'Aaj koi visit darj nahi. + dabayein.')}`}
+<button class="big b" onclick="VF.r='td';go('visits')"><strong>${vt.length}</strong>Aaj ki visits</button>
+<button class="big o" onclick="goF({nr:true})"><strong>${nr.length}</strong>Call nahi uthai</button></div>
+<div class="dg2" style="margin-top:14px"><div class="box"><div class="hd"><b>Recent Visits</b><a onclick="VF.r='all';go('visits')">Sab Dekhen &rarr;</a></div>
+${rv.length?`<div class="tw"><table><thead><tr><th>Visit ID</th><th>Dukan</th><th>Product</th><th>Visit ki tareekh</th><th>Agla follow-up</th><th>Status</th><th>Interest</th></tr></thead><tbody>${rv.map(r=>`<tr onclick="go('shop','${r.s.id}')"><td>${r.id}</td><td><b>${e(r.s.name)}</b></td><td>${e(r.x.prod)||'-'}</td><td>${r.x.d||''}</td><td>${r.s.next||'-'}</td><td><span class="bd ${stat(r.s.status).c}">${e(r.s.status)}</span></td><td>${r.x.lv?`<span class="bd ${e(r.x.lv.toLowerCase())}">${e(r.x.lv)}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Abhi koi visit darj nahi.</div>'}</div>
+<div class="box"><b>Aaj ka Schedule</b><div style="margin-top:10px">${sc.length?sc.map(r=>`<div class="sc ${r[2]}" onclick="go('shop','${r[1].id}')"><b>${r[0]}</b> &middot; ${e(r[1].name)}<small>${r[0]=='Call'?urg(r[1]).t:'Aaj visit hui'}</small></div>`).join(''):'<div class="empty">Aaj ke liye kuch baqi nahi. Shabash!</div>'}</div></div></div>
+<button class="btn w" onclick="shopForm()">+ Nayi dukan ki visit darj karein</button>`}
 
 /* ---------- Dukanon ki list (cards ya table) ---------- */
 function filtered(){const q=F.q.toLowerCase().trim();const a=vis().filter(s=>{
@@ -257,16 +281,34 @@ function filtered(){const q=F.q.toLowerCase().trim();const a=vis().filter(s=>{
 const uniq=k=>[...new Set(vis().map(s=>s[k]).filter(Boolean))].sort();
 const pairs=a=>[['','Sab'],...a.map(x=>[x,x])];
 const chip=(l,k)=>`<button class="chip ${F[k]?'on':''}" onclick="F.${k}=!F.${k};render()">${l}</button>`;
-function table(a){return`<div class="tw"><table><thead><tr><th>#</th><th>Dukan</th><th>Malik</th><th>Category</th><th>City</th><th>Phone</th><th>Status</th><th>Call</th><th>Agla follow-up</th><th>Feedback</th></tr></thead><tbody>${a.map((s,i)=>{const u=urg(s),p=phonesOf(s)[0];
- return`<tr onclick="go('shop','${s.id}')"><td>${i+1}</td><td><b>${e(s.name)}</b></td><td>${e(s.owner)}</td><td>${e(s.type)}</td><td>${e(s.city||s.area)}</td><td>${p?`<a href="${tel(p)}" onclick="event.stopPropagation()">${e(p)}</a>`:''}</td><td><span class="bd ${stat(s.status).c}">${e(s.status)}</span></td><td>${callChip(s)}</td><td><span class="bd ${u.c}">${u.t}</span></td><td class="fbc">${e(lastFb(s))}</td></tr>`}).join('')}</tbody></table></div>`}
+const phCell=s=>{const o=s.ownerPhone,i=s.sitPh,l=(n,c)=>`<div><a href="${tel(n)}" onclick="event.stopPropagation()">${e(n)}</a> <small class="s">${c}</small></div>`;
+ return(o?l(o,'Malik'):'')+(i?l(i,e(s.sit||'Incharge')+(s.sitRel?' ('+e(s.sitRel)+')':'')):'')||(phonesOf(s)[0]?l(phonesOf(s)[0],''):'')};
+function table(a){return`<div class="tw"><table><thead><tr><th>#</th><th>Dukan</th><th>Malik</th><th>Category</th><th>City</th><th>Phone</th><th>Status</th><th>Call</th><th>Agla follow-up</th><th>Feedback</th><th>Actions</th></tr></thead><tbody>${a.map((s,i)=>{const u=urg(s);
+ return`<tr onclick="histModal('${s.id}')"><td>${i+1}</td><td><b>${e(s.name)}</b></td><td>${e(s.owner)}</td><td>${e(s.type)}</td><td>${e(s.city||s.area)}</td><td>${phCell(s)}</td><td><span class="bd ${stat(s.status).c}">${e(s.status)}</span></td><td>${callChip(s)}</td><td><span class="bd ${u.c}">${u.t}</span><div class="s">${s.next||''}</div></td><td class="fbc">${e(lastFb(s))}</td><td><button class="kb" onclick="event.stopPropagation();menu('${s.id}',this)">&#8942;</button></td></tr>`}).join('')}</tbody></table></div>`}
 const listH=()=>{const a=filtered();return`<p class="cnt">${a.length} dukanein</p>`+(a.length?(MODE=='table'?table(a):a.map(row).join('')):'<div class="empty">Koi dukan nahi mili. Filter hata dein ya + dabayein aur nayi dukan shamil karein.</div>')};
 function shops(){const open=F.st||F.lv||F.ci||F.ct||F.cs||F.sort!='urgent';
- return`<div class="hrow"><h2>Dukanein</h2><div class="seg np"><button class="${MODE=='cards'?'on':''}" onclick="MODE='cards';render()">Cards</button><button class="${MODE=='table'?'on':''}" onclick="MODE='table';render()">Table</button></div></div>
+ return`<div class="hrow"><h2>Dukanein</h2><div class="tbar np"><div class="seg"><button class="${MODE=='cards'?'on':''}" onclick="MODE='cards';render()">Cards</button><button class="${MODE=='table'?'on':''}" onclick="MODE='table';render()">Table</button></div>${TB.xl('exportCSV()')}${TB.pr}${TB.imp}</div></div>
 <input class="srch np" placeholder="Naam, malik, phone, city, services ya feedback se talash karein" value="${e(F.q)}" oninput="F.q=this.value;$('#list').innerHTML=listH()">
 <div class="chips np">${chip('Aaj ki calls','td')}${chip('Overdue','od')}${chip('Call nahi uthai','nr')}${chip('Hot','hot')}</div>
 <details class="np" ${open?'open':''}><summary>Mazeed filter aur tarteeb</summary><div class="filters">${SV('fs','Status',pairs(D.statuses.map(x=>x.n)),F.st,"F.st=this.value;render()")}${SV('fl','Dilchaspi (Interest)',pairs(LV),F.lv,"F.lv=this.value;render()")}${SV('fc','City',pairs(uniq('city')),F.ci,"F.ci=this.value;render()")}${SV('ft','Category',pairs(uniq('type')),F.ct,"F.ct=this.value;render()")}${SV('fk','Call ka natija',[['','Sab'],['Received','Call uthai'],['Not Received','Call nahi uthai'],['None','Abhi call nahi gayi']],F.cs,"F.cs=this.value;render()")}${SV('fo','Tarteeb',[['urgent','Urgent pehle'],['name','Naam (A-Z)'],['new','Naye pehle'],['id','ID']],F.sort,"F.sort=this.value;render()")}</div></details>
-<div class="acts np"><button class="btn g2" onclick="exportCSV()">Excel (CSV) export</button><button class="btn g2" onclick="print()">Print / PDF</button><label class="btn g2" style="margin:0;color:var(--ink)">Sheet import karein<input type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onchange="importFile(this.files[0]);this.value=''"></label></div>
 <div id="list">${listH()}</div>`}
+
+/* ---------- Dukan ki history ka popup + row menu ---------- */
+const closeMenu=()=>{const m=$('#pm');if(m)m.remove()};
+function menu(id,b){closeMenu();const r=b.getBoundingClientRect(),m=document.createElement('div');m.id='pm';m.className='pm';
+ m.innerHTML=`<button onclick="histModal('${id}')">History dekhein</button><button onclick="shopForm('${id}')">Edit</button><button onclick="callForm('${id}')">Call likhein</button>${me.role=='admin'?`<button class="dgr" onclick="delShop('${id}')">Delete</button>`:''}`;
+ m.style.top=Math.min(r.bottom,innerHeight-190)+'px';m.style.left=Math.max(8,r.right-170)+'px';document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',closeMenu,{once:true}),0)}
+function histModal(id,k){k=k||'all';const s=find(id);if(!s)return;const u=urg(s),p=phonesOf(s)[0],w=s.wa||p,t=td();
+ const all=[...s.visits.map(x=>({...x,k:'v'})),...s.calls.map(x=>({...x,k:'c'}))].sort((a,b)=>((b.d||'')+(b.t||''))>((a.d||'')+(a.t||''))?1:-1),lat=all[0];
+ const rows=all.filter(x=>k=='all'||k==x.k||(k=='o'&&x===lat&&!closed(s)&&x.next&&x.next<t));
+ const rc=x=>{if(!x.next||x!==lat||closed(s))return'';const d=diff(x.next,t);return d<0?'r':d==0?'y':'g'};
+ const tab=(c,l)=>`<button class="chip ${k==c?'on':''}" onclick="histModal('${id}','${c}')">${l}</button>`;
+ modal(`<div class="rw">${avatar(s)}<div class="rm"><h2 style="margin:0">${e(s.name)} <small style="font-size:13px;color:var(--mut)">${s.id}</small></h2><div class="s">${e([s.city||s.area,s.type].filter(Boolean).join(' · '))}</div>
+<div class="s">Malik: <b>${e(s.owner)||'-'}</b> ${s.ownerPhone?'('+e(s.ownerPhone)+')':''} &middot; Incharge: <b>${e(s.sit)||'-'}</b>${s.sitRel?' ('+e(s.sitRel)+')':''} ${e(s.sitPh)}</div><div>${badges(s)}</div></div></div>
+<div class="cards" style="margin:12px 0"><div class="big b"><strong>${s.visits.length}</strong>Kul visits</div><div class="big y"><strong>${s.calls.length}</strong>Kul calls</div><div class="big g"><strong style="font-size:20px">${ago(lastAct(s))}</strong>Akhri rabta</div><div class="big ${u.c}"><strong style="font-size:20px">${s.next||'-'}</strong>Agla follow-up: ${u.t}</div></div>
+<div class="chips">${tab('all','Sab ('+all.length+')')}${tab('v','Visits ('+s.visits.length+')')}${tab('c','Calls ('+s.calls.length+')')}${tab('o','Overdue')}</div>
+${rows.length?`<div class="tw" style="max-height:38vh"><table><thead><tr><th>Tareekh</th><th>Qisam</th><th>Kis se baat</th><th>Kya kaha</th><th>Natija</th><th>Agli call</th></tr></thead><tbody>${rows.map(x=>`<tr class="${rc(x)}"><td>${x.d} <small class="s">${x.t||''}</small></td><td><span class="bd ${x.k=='v'?'b':'o'}">${x.k=='v'?'Visit':'Call'}</span></td><td>${e(x.k=='v'?x.met:x.who)||'-'}</td><td class="fbc">${e([x.fb,x.notes].filter(Boolean).join(' · '))||'-'}</td><td>${x.k=='v'?e([x.demo&&'Demo: '+x.demo,x.prod,x.lv].filter(Boolean).join(' · ')):e(x.out)}</td><td>${x.next||'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Is tab mein kuch nahi.</div>'}
+<div class="acts">${p?`<a class="btn" href="${tel(p)}">${ICO.phone} Call</a>`:''}${w?`<a class="btn wa" target="_blank" href="${wa(w)}">${ICO.chat} WhatsApp</a>`:''}<button class="btn g2" onclick="callForm('${id}')">Nayi call</button><button class="btn g2" onclick="go('shop','${id}');modal()">Poora profile</button><button class="btn g2" onclick="modal()">Band karein</button></div>`,1)}
 
 /* ---------- Dukan ka profile ---------- */
 function profile(id){const s=find(id),u=urg(s),ps=phonesOf(s),p=ps[0],w=s.wa||p,fb=lastFb(s);
@@ -288,7 +330,7 @@ ${fb?`<div class="box"><b>Akhri feedback</b><p style="margin:6px 0 0">${e(fb)}</
 <span>Visit ko din</span><b>${ago(lastV(s))}</b><span>Akhri call</span><b>${ago(lastC(s))}</b><span>Kul calls</span><b>${s.calls.length}</b><span>Agla follow-up</span><b>${s.next||'-'}</b>
 ${s.reason&&s.status=='Dilchaspi nahi'?`<span>Wajah</span><b>${e(s.reason)}</b>`:''}<span>Zimmedar</span><b>${e(s.assigned)||'-'}</b><span>Shamil kiya</span><b>${s.added||'-'} (${e(s.by)})</b></div></div>
 ${soc.length||s.soc?`<div class="box soc"><b>Social media</b><br>${soc.map(x=>`<a href="${e(x[1])}" target="_blank">${x[0]}</a>`).join('')}${s.soc?`<div class="s">${e(s.soc)}</div>`:''}</div>`:''}
-<div class="acts np"><button class="btn g2" onclick="shopForm('${s.id}')">Dukan edit karein</button><button class="btn g2" onclick="print()">Profile print karein</button>${me.role=='admin'?`<button class="btn dg" onclick="delShop('${s.id}')">Delete karein</button>`:''}</div>
+<div class="tbar np" style="justify-content:flex-start;margin:12px 0"><button class="tb" onclick="shopForm('${s.id}')">${ICO.edit}Edit</button><button class="tb" onclick="print()">${ICO.pr}Print</button>${me.role=='admin'?`<button class="tb" style="color:var(--r)" onclick="delShop('${s.id}')">${ICO.tr}Delete</button>`:''}</div>
 <h3>Tareekh (Timeline)</h3><div class="tl">${tl.map(x=>x.k=='v'?`<div><b>Visit</b> <small>${x.d} ${x.t||''}</small><br>Mile: ${e(x.met)||'-'} &middot; Demo: ${e(x.demo)} &middot; ${e(x.prod)}${x.price?' &middot; Qeemat '+e(x.price):''}<br>Time manga: ${e(x.ask)} &middot; ${e(x.lv)}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}</div>`
  :`<div><b>Call</b> <small>${x.d} ${x.t||''}</small><br>${e(x.out)}${x.who?' &middot; '+e(x.who):''}${x.fb?'<br>Feedback: '+e(x.fb):''}${x.notes?'<br>'+e(x.notes):''}${x.next?'<br><small>Agla: '+x.next+'</small>':''}</div>`).join('')||'<div class="empty">Abhi koi history nahi.</div>'}</div>`}
 function delShop(id){if(confirm('Kya yeh dukan aur is ki saari history delete karni hai?')){
@@ -299,7 +341,7 @@ function visitFields(s){const sts=D.statuses.map(x=>x.n);return`${I('vm','Jis se
 ${S('va','Dukandaar ne kitna time manga',Object.keys(ASK),'Kal','setAsk()')}${I('vx','Agli follow-up ki tareekh',add(td(),1),'date')}${S('vl','Dilchaspi ka level',LV,s&&s.interest||'Warm')}${S('vs','Status',sts,s&&s.status||'Nayi Visit')}
 ${T('vf','Dukandaar ne kya kaha? (Feedback / raaye)')}${T('vn','Notes')}${S('vr','Wajah (sirf agar Dilchaspi nahi)',REAS)}`}
 const setAsk=()=>$('#vx').value=add(td(),ASK[v('va')]);
-function applyVisit(s){const n=new Date();s.visits.unshift({d:td(),t:n.toTimeString().slice(0,5),met:v('vm'),demo:v('vd'),prod:v('vp'),price:v('vpr'),ask:v('va'),lv:v('vl'),fb:v('vf'),notes:v('vn')});
+function applyVisit(s){const n=new Date();s.visits.unshift({d:td(),t:n.toTimeString().slice(0,5),met:v('vm'),demo:v('vd'),prod:v('vp'),price:v('vpr'),ask:v('va'),lv:v('vl'),fb:v('vf'),notes:v('vn'),next:v('vx'),by:me.name});
  s.status=v('vs');s.interest=v('vl');s.next=v('vx');if(s.status=='Dilchaspi nahi')s.reason=v('vr')}
 function visitModal(id){modal(`<h2>Visit shamil karein</h2>${visitFields(find(id))}<button class="btn w" onclick="applyVisit(find('${id}'));persist(find('${id}'));modal();render();toast('Visit save ho gayi')">Visit save karein</button>`)}
 function shopForm(id){const s=id?find(id):{},ed=!!id,names=D.users.map(u=>u.name);modal(`<h2>${ed?'Dukan edit karein':'Nayi dukan ki visit'}</h2>${I('n','Dukan / Boutique ka naam *',s.name)}${S('ty','Category / Deal Type',['',...CATS],s.type)}${I('ow','Malik / Contact person',s.owner)}${I('op','Contact numbers (kai hon to comma se alag karein)',[s.ownerPhone,s.phones].filter(Boolean).join(', '))}${I('ci','City',s.city)}${I('ar','Area / market',s.area)}${I('tg','Tag / dukan number',s.tags)}
@@ -322,9 +364,84 @@ async function saveShop(id){const n=v('n').trim();if(!n)return toast('Dukan ka n
 function callForm(id,pre){const s=find(id),sts=D.statuses.map(x=>x.n),no=pre=='no';modal(`<h2>${no?'Call nahi uthai':pre=='got'?'Call uthai':'Call likhein'}: ${e(s.name)}</h2>${I('cw','Call kis ne uthai?',no?'':s.owner)}${S('co','Natija (Outcome)',OUT,no?OUT[1]:OUT[0],'onOut()')}${T('cf','Dukandaar ne kya kaha? (Feedback / raaye)')}${T('cn','Notes')}
 ${I('cx','Agli follow-up ki tareekh',no?add(td(),1):(s.next&&s.next>=td()?s.next:add(td(),1)),'date')}${S('cs','Call ke baad status',sts,no?'Call nahi uthai':s.status)}${S('cr','Wajah (sirf agar Dilchaspi nahi)',REAS)}<button class="btn w" onclick="saveCall('${id}')">Call save karein</button>`)}
 function onOut(){if(v('co')==OUT[1]){$('#cs').value='Call nahi uthai';$('#cx').value=add(td(),1)}}
-function saveCall(id){const s=find(id);s.calls.unshift({d:td(),t:new Date().toTimeString().slice(0,5),who:v('cw'),out:v('co'),fb:v('cf'),notes:v('cn'),next:v('cx')});
+function saveCall(id){const s=find(id);s.calls.unshift({d:td(),t:new Date().toTimeString().slice(0,5),who:v('cw'),out:v('co'),fb:v('cf'),notes:v('cn'),next:v('cx'),by:me.name});
  if(v('co')==OUT[0])s.callSt='Received';else if(v('co')==OUT[1])s.callSt='Not Received';
  s.status=v('cs');s.next=v('cx');if(s.status=='Dilchaspi nahi')s.reason=v('cr');persist(s);modal();render();toast('Call save ho gayi')}
+
+/* ---------- Calls module ---------- */
+let CF={q:'',r:'all',o:'',st:'',from:'',to:''};
+const callList=()=>{const t=td(),q=CF.q.toLowerCase().trim();
+ return vis().flatMap(s=>s.calls.map(c=>({s,c}))).filter(({s,c})=>{const d=c.d||'';
+  if(CF.r=='td'&&d!=t)return false;if(CF.r=='yd'&&d!=add(t,-1))return false;if(CF.r=='w'&&d<add(t,-6))return false;
+  if(CF.r=='cu'&&((CF.from&&d<CF.from)||(CF.to&&d>CF.to)))return false;
+  if(CF.o&&c.out!=CF.o)return false;if(CF.st&&c.by!=CF.st)return false;
+  return!q||[s.name,s.owner,c.who,c.fb,c.notes,c.out].join(' ').toLowerCase().includes(q)}).sort((a,b)=>((b.c.d||'')+(b.c.t||''))>((a.c.d||'')+(a.c.t||''))?1:-1)};
+const callsH=()=>{const a=callList();return`<p class="cnt">${a.length} calls</p>`+(a.length?`<div class="tw"><table><thead><tr><th>Tareekh / waqt</th><th>Dukan</th><th>Kis ne uthai</th><th>Natija</th><th>Feedback</th><th>Agli call</th><th>Staff</th></tr></thead><tbody>${a.map(({s,c})=>`<tr onclick="histModal('${s.id}')"><td>${c.d} <small class="s">${c.t||''}</small></td><td><b>${e(s.name)}</b><div class="s">${e(s.city||s.area)}</div></td><td>${e(c.who)||'-'}</td><td><span class="bd ${c.out==OUT[0]?'g':c.out==OUT[1]?'o':'x'}">${e(c.out)}</span></td><td class="fbc">${e([c.fb,c.notes].filter(Boolean).join(' · '))||'-'}</td><td>${c.next||'-'}</td><td>${e(c.by)||'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Koi call nahi mili. Filter badal kar dekhein.</div>')};
+function callsPage(){const ch=(k,l)=>`<button class="chip ${CF.r==k?'on':''}" onclick="CF.r='${k}';render()">${l}</button>`;
+ return`<div class="hrow"><h2>Calls</h2><div class="tbar np">${TB.xl('exportCalls()')}${TB.pr}</div></div>
+<input class="srch np" placeholder="Dukan, malik, feedback ya natija se talash karein" value="${e(CF.q)}" oninput="CF.q=this.value;$('#clist').innerHTML=callsH()">
+<div class="chips np">${ch('all','Sabhi calls')}${ch('td','Aaj')}${ch('yd','Kal (beeta hua)')}${ch('w','Pichle 7 din')}${ch('cu','Custom date')}</div>
+${CF.r=='cu'?`<div class="filters np"><label>Se<input type="date" value="${CF.from}" onchange="CF.from=this.value;$('#clist').innerHTML=callsH()"></label><label>Tak<input type="date" value="${CF.to}" onchange="CF.to=this.value;$('#clist').innerHTML=callsH()"></label></div>`:''}
+<div class="filters np">${SV('co2','Natija',[['','Sab'],...OUT.map(x=>[x,x])],CF.o,"CF.o=this.value;render()")}${SV('cs2','Staff',[['','Sab'],...D.users.map(u=>[u.name,u.name])],CF.st,"CF.st=this.value;render()")}</div>
+<div id="clist" style="margin-top:10px">${callsH()}</div>`}
+function exportCalls(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+ dl('calls-'+td()+'.csv','\ufeff'+[['Tareekh','Waqt','Dukan','City','Kis ne uthai','Natija','Feedback','Notes','Agli call','Staff'],...callList().map(({s,c})=>[c.d,c.t,s.name,s.city,c.who,c.out,c.fb,c.notes,c.next,c.by])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+
+/* ---------- Visits module ---------- */
+let VF={q:'',r:'all',lv:'',pr:'',st:'',from:'',to:''};
+const visitList=()=>{const t=td(),q=VF.q.toLowerCase().trim();
+ return vis().flatMap(s=>s.visits.map((x,i)=>({s,x,id:s.id+'-V'+(s.visits.length-i)}))).filter(({s,x})=>{const d=x.d||'';
+  if(VF.r=='td'&&d!=t)return false;if(VF.r=='yd'&&d!=add(t,-1))return false;if(VF.r=='w'&&d<add(t,-6))return false;
+  if(VF.r=='cu'&&((VF.from&&d<VF.from)||(VF.to&&d>VF.to)))return false;
+  if(VF.lv&&x.lv!=VF.lv)return false;if(VF.pr&&x.prod!=VF.pr)return false;if(VF.st&&x.by!=VF.st)return false;
+  return!q||[s.name,s.owner,x.met,x.fb,x.notes,x.prod].join(' ').toLowerCase().includes(q)}).sort((a,b)=>((b.x.d||'')+(b.x.t||''))>((a.x.d||'')+(a.x.t||''))?1:-1)};
+const visitsH=()=>{const a=visitList();return`<p class="cnt">${a.length} visits</p>`+(a.length?`<div class="tw"><table><thead><tr><th>Visit ID</th><th>Tareekh / waqt</th><th>Dukan</th><th>Kis se mile</th><th>Demo</th><th>Product</th><th>Qeemat</th><th>Interest</th><th>Feedback</th><th>Agli follow-up</th><th>Staff</th></tr></thead><tbody>${a.map(({s,x,id})=>`<tr onclick="histModal('${s.id}')"><td>${id}</td><td>${x.d} <small class="s">${x.t||''}</small></td><td><b>${e(s.name)}</b><div class="s">${e(s.city||s.area)}</div></td><td>${e(x.met)||'-'}</td><td><span class="bd ${x.demo=='Haan'?'g':'x'}">${e(x.demo)||'-'}</span></td><td>${e(x.prod)||'-'}</td><td>${e(x.price)||'-'}</td><td>${x.lv?`<span class="bd ${e(x.lv.toLowerCase())}">${e(x.lv)}</span>`:'-'}</td><td class="fbc">${e([x.fb,x.notes].filter(Boolean).join(' · '))||'-'}</td><td>${x.next||'-'}</td><td>${e(x.by)||'-'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Koi visit nahi mili. Filter badal kar dekhein.</div>')};
+function visitsPage(){const ch=(k,l)=>`<button class="chip ${VF.r==k?'on':''}" onclick="VF.r='${k}';render()">${l}</button>`;
+ return`<div class="hrow"><h2>Visits</h2><div class="tbar np">${TB.xl('exportVisits()')}${TB.pr}<button class="tb pri" onclick="shopForm()">${ICO.plus}Nayi visit</button></div></div>
+<input class="srch np" placeholder="Dukan, malik, kis se mile, feedback ya product se talash karein" value="${e(VF.q)}" oninput="VF.q=this.value;$('#vlist').innerHTML=visitsH()">
+<div class="chips np">${ch('all','Sabhi visits')}${ch('td','Aaj')}${ch('yd','Kal (beeta hua)')}${ch('w','Pichle 7 din')}${ch('cu','Custom date')}</div>
+${VF.r=='cu'?`<div class="filters np"><label>Se<input type="date" value="${VF.from}" onchange="VF.from=this.value;$('#vlist').innerHTML=visitsH()"></label><label>Tak<input type="date" value="${VF.to}" onchange="VF.to=this.value;$('#vlist').innerHTML=visitsH()"></label></div>`:''}
+<div class="filters np">${SV('vf1','Interest',[['','Sab'],...LV.map(x=>[x,x])],VF.lv,"VF.lv=this.value;render()")}${SV('vf2','Product',[['','Sab'],...PRODS.map(x=>[x,x])],VF.pr,"VF.pr=this.value;render()")}${SV('vf3','Staff',[['','Sab'],...D.users.map(u=>[u.name,u.name])],VF.st,"VF.st=this.value;render()")}</div>
+<div id="vlist" style="margin-top:10px">${visitsH()}</div>`}
+function exportVisits(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+ dl('visits-'+td()+'.csv','\ufeff'+[['Visit ID','Tareekh','Waqt','Dukan','City','Kis se mile','Demo','Product','Qeemat','Interest','Feedback','Notes','Agli follow-up','Staff'],...visitList().map(({s,x,id})=>[id,x.d,x.t,s.name,s.city,x.met,x.demo,x.prod,x.price,x.lv,x.fb,x.notes,x.next,x.by])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+
+/* ---------- Follow-ups module ---------- */
+let FU={t:'all',st:'',from:'',to:'',q:''};
+const fuTags=x=>{const t=td(),o=!closed(x),a=[];if(o&&urg(x).c=='r')a.push(['Overdue','r']);if(o&&urg(x).c=='y')a.push(['Aaj ki call','y']);if(o&&x.next&&diff(x.next,t)>0&&diff(x.next,t)<=3)a.push(['Aane wali call','g']);if(lastV(x)==t)a.push(['Aaj ki visit','b']);if(o&&x.callSt=='Not Received')a.push(['Call nahi uthai','o']);return a};
+const fuBase=k=>{const m={od:'Overdue',td:'Aaj ki call',up:'Aane wali call',vt:'Aaj ki visit',nr:'Call nahi uthai'};return vis().filter(x=>{const g=fuTags(x);return k=='all'?g.length>0:g.some(y=>y[0]==m[k])})};
+function fuMenu(id,b){closeMenu();const s=find(id),p=phonesOf(s)[0],w=s.wa||p,r=b.getBoundingClientRect(),m=document.createElement('div');m.id='pm';m.className='pm';
+ m.innerHTML=(p?`<a href="${tel(p)}">${ICO.phone}Call karein</a>`:'')+(w?`<a target="_blank" href="${wa(w)}">${ICO.chat}WhatsApp</a>`:'')+`<button onclick="callForm('${id}')">${ICO.edit}Call likhein</button>`;
+ m.style.top=Math.min(r.bottom,innerHeight-150)+'px';m.style.left=Math.max(8,r.right-180)+'px';document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',closeMenu,{once:true}),0)}
+const fuList=()=>{const q=FU.q.toLowerCase().trim();return fuBase(FU.t).filter(x=>(!FU.st||x.assigned==FU.st)&&(!FU.from||(x.next||'')>=FU.from)&&(!FU.to||(x.next||'9')<=FU.to)&&(!q||[x.name,x.owner,x.ownerPhone,x.city,lastFb(x)].join(' ').toLowerCase().includes(q))).sort(byNext)};
+const fuH=()=>{const a=fuList();return`<p class="cnt">${a.length} dukanein</p>`+(a.length?`<div class="tw"><table><thead><tr><th>Dukan</th><th>Kis cheez ka</th><th>Malik</th><th>Phone</th><th>Status</th><th>Agla follow-up</th><th>Akhri feedback</th><th>Staff</th><th>Actions</th></tr></thead><tbody>${a.map(x=>{const u=urg(x);
+ return`<tr class="${u.c}" onclick="histModal('${x.id}')"><td><b>${e(x.name)}</b><div class="s">${e(x.city||x.area)}</div></td><td>${fuTags(x).map(g=>`<span class="bd ${g[1]}">${g[0]}</span>`).join('')}</td><td>${e(x.owner)}</td><td>${phCell(x)}</td><td><span class="bd ${stat(x.status).c}">${e(x.status)}</span></td><td><span class="bd ${u.c}">${u.t}</span><div class="s">${x.next||''}</div></td><td class="fbc">${e(lastFb(x))}</td><td>${e(x.assigned)}</td><td><button class="kb" title="Call / WhatsApp / Call likhein" onclick="event.stopPropagation();fuMenu('${x.id}',this)">&#8942;</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Is tab mein koi dukan nahi. Shabash!</div>')};
+function fuPage(){const tb=(k,l)=>`<button class="chip ${FU.t==k?'on':''}" onclick="FU.t='${k}';render()">${l} (${fuBase(k).length})</button>`;
+ return`<div class="hrow"><h2>Follow-ups</h2><div class="tbar np">${TB.xl('exportFU()')}${TB.pr}</div></div>
+<div class="chips np">${tb('all','Sab')}${tb('od','Overdue')}${tb('td','Aaj ki calls')}${tb('up','Aane wali (3 din)')}${tb('vt','Aaj ki visits')}${tb('nr','Call nahi uthai')}</div>
+<input class="srch np" placeholder="Dukan, malik, city ya feedback se talash karein" value="${e(FU.q)}" oninput="FU.q=this.value;$('#fulist').innerHTML=fuH()">
+<div class="filters np">${SV('fu1','Staff',[['','Sab'],...D.users.map(u=>[u.name,u.name])],FU.st,"FU.st=this.value;render()")}<label>Agli call: se<input type="date" value="${FU.from}" onchange="FU.from=this.value;$('#fulist').innerHTML=fuH()"></label><label>Agli call: tak<input type="date" value="${FU.to}" onchange="FU.to=this.value;$('#fulist').innerHTML=fuH()"></label></div>
+<div id="fulist" style="margin-top:10px">${fuH()}</div>`}
+function exportFU(){const q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+ dl('followups-'+td()+'.csv','\ufeff'+[['Dukan','City','Malik','Phone','Kis cheez ka','Status','Agla follow-up','Feedback','Staff'],...fuList().map(x=>[x.name,x.city,x.owner,phonesOf(x).join(', '),fuTags(x).map(g=>g[0]).join(' / '),x.status,x.next,lastFb(x),x.assigned])].map(r=>r.map(q).join(',')).join('\n'),'text/csv')}
+
+/* ---------- Search module ---------- */
+let SQ='';
+function searchH(){const q=SQ.toLowerCase().trim();if(q.length<2)return'<div class="empty">Kam az kam 2 harf likhein. Dukan, malik, phone, feedback aur notes sab mein talash hoga.</div>';
+ const A=vis(),has=(...a)=>a.join(' ').toLowerCase().includes(q),
+ sh=A.filter(x=>has(x.name,x.owner,x.ownerPhone,x.phones,x.sit,x.sitPh,x.wa,x.tags,x.city,x.area,x.addr,x.type,x.svc,x.ig,x.tt,x.id)),
+ vs=A.flatMap(x=>x.visits.map(v=>({s:x,d:v.d,tg:'Visit',tx:[v.met,v.fb,v.notes,v.prod].filter(Boolean).join(' · ')}))).filter(r=>has(r.tx)),
+ cs=A.flatMap(x=>x.calls.map(c=>({s:x,d:c.d,tg:'Call',tx:[c.who,c.fb,c.notes,c.out].filter(Boolean).join(' · ')}))).filter(r=>has(r.tx));
+ const hit=r=>`<div class="row" onclick="histModal('${r.s.id}')"><div class="t"><b>${e(r.s.name)}</b><span class="bd ${r.tg=='Visit'?'b':'o'}">${r.tg}</span></div><div class="s">${r.d||''}</div><div class="fb">${e(r.tx)}</div></div>`,
+ blk=(l,a,f)=>`<h3>${l} (${a.length})</h3>`+(a.length?a.slice(0,30).map(f).join('')+(a.length>30?'<p class="cnt">Pehle 30 dikhaye hain. Search ko mazeed tang karein.</p>':''):'<div class="empty">Kuch nahi mila.</div>');
+ return blk('Dukanein',sh,row)+blk('Visits',vs,hit)+blk('Calls',cs,hit)}
+const searchPage=()=>`<h2>Search</h2><input class="srch" placeholder="Dukan, malik, phone, feedback, notes... (type karein)" value="${e(SQ)}" oninput="SQ=this.value;$('#slist').innerHTML=searchH()"><div id="slist">${searchH()}</div>`;
+
+/* ---------- Staff module ---------- */
+const staffPage=()=>me.role!='admin'?'<div class="empty">Yeh page sirf admin ke liye hai.</div>':`<h2>Staff</h2>
+<div class="box"><div class="tw"><table><thead><tr><th>#</th><th>Naam</th><th>Email</th><th>Role</th><th>Zimmedar dukanein</th></tr></thead><tbody>${D.users.map((u,i)=>`<tr style="cursor:default"><td>${i+1}</td><td><b>${e(u.name)}</b></td><td>${e(u.email)}</td><td><span class="bd ${u.role=='admin'?'g':'b'}">${e(u.role)}</span></td><td>${D.shops.filter(x=>x.assigned==u.name).length}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="box"><b>Naya staff shamil karein</b>${I('nu','Staff ka naam')}${I('nn','Staff ki email','','email')}${I('np','Password (kam az kam 6 harf)')}<button class="btn w" onclick="addUser()">Staff shamil karein</button>
+<p class="s">Staff sirf wohi dukanein dekhta hai jin ke "Zimmedar" mein uska naam ho. Do staff ka naam ek jaisa na rakhein.</p></div>`;
 
 /* ---------- Dashboard ---------- */
 function donut(rows,total){const R=rows.filter(r=>r[1]>0);if(!total||!R.length)return'<div class="empty">Abhi koi data nahi.</div>';let a=0;
@@ -338,7 +455,7 @@ function dash(){const A=vis(),n=td(),wk=add(n,-6),mo=n.slice(0,7),calls=A.flatMa
  const got=cnt(A,s=>s.callSt=='Received'),nr=cnt(A,s=>s.callSt=='Not Received');
  const lost={};A.filter(s=>s.status=='Dilchaspi nahi').forEach(s=>{const r=s.reason||'Wajah nahi likhi';lost[r]=(lost[r]||0)+1});
  const hot=A.filter(s=>!closed(s)&&s.interest=='Hot');
- return`<h2>Dashboard</h2><div class="cards"><div class="big b"><strong>${A.length}</strong>Kul dukanein</div><div class="big b"><strong>${cnt(A,s=>(s.added||'')>=wk)}</strong>Is hafte nayi</div><div class="big b"><strong>${cnt(A,s=>(s.added||'').slice(0,7)==mo)}</strong>Is mahine nayi</div><div class="big g"><strong>${A.length?Math.round(agreed/A.length*100):0}%</strong>Conversion (razi)</div>
+ return`<h2>Reports</h2><div class="cards"><div class="big b"><strong>${A.length}</strong>Kul dukanein</div><div class="big b"><strong>${cnt(A,s=>(s.added||'')>=wk)}</strong>Is hafte nayi</div><div class="big b"><strong>${cnt(A,s=>(s.added||'').slice(0,7)==mo)}</strong>Is mahine nayi</div><div class="big g"><strong>${A.length?Math.round(agreed/A.length*100):0}%</strong>Conversion (razi)</div>
 <div class="big y"><strong>${cnt(calls,c=>c.d==n)}</strong>Aaj ki calls</div><div class="big y"><strong>${cnt(calls,c=>c.d>=wk)}</strong>Is hafte ki calls</div><div class="big y"><strong>${cnt(calls,c=>(c.d||'').slice(0,7)==mo)}</strong>Is mahine ki calls</div><div class="big r"><strong>${cnt(A,s=>urg(s).c=='r')}</strong>Overdue</div></div>
 <h3>Status ki tafseel</h3><div class="box">${donut(stc,A.length)}</div>
 <h3>Call ka natija</h3><div class="box">${donut([['Call uthai',got,COL.g],['Call nahi uthai',nr,COL.o],['Abhi call nahi gayi',A.length-got-nr,COL.x]],A.length)}</div>
@@ -350,10 +467,9 @@ function dash(){const A=vis(),n=td(),wk=add(n,-6),mo=n.slice(0,7),calls=A.flatMa
 /* ---------- Settings ---------- */
 function settings(){const ad=me.role=='admin';return`<h2>Settings</h2>${ad?`<div class="box"><b>Status</b><p style="font-size:13px;color:var(--mut)">Status ka naam badlein ya naya shamil karein. "Razi ho gaye" aur "Dilchaspi nahi" dukan ko band kar dete hain.</p>${D.statuses.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span class="bd ${x.c}">${e(x.n)}</span><button class="btn g2" style="padding:6px 12px" onclick="renStatus(${i})">Naam badlein</button></div>`).join('')}
 <button class="btn g2 w" onclick="addStatus()">Naya status</button></div>
-<div class="box"><b>Staff ke login</b>${D.users.map(u=>`<div class="kv" style="margin-top:6px"><span>${e(u.role)}</span><b>${e(u.name)} (${e(u.email)})</b></div>`).join('')}${I('nu','Staff ka naam')}${I('nn','Staff ki email','','email')}${I('np','Password (kam az kam 6 harf)')}<button class="btn g2 w" onclick="addUser()">Staff shamil karein</button></div>
 <div class="box">${I('sd','Itne din activity na ho to "Purani" dikhayein',D.stale,'number')}<button class="btn g2 w" onclick="D.stale=+v('sd')||7;saveSet();toast('Save ho gaya')">Save karein</button></div>`:''}
 <div class="box"><b>Meri password</b>${I('mp','Nayi password (kam az kam 6 harf)')}<button class="btn g2 w" onclick="changePw()">Password badlein</button></div>
-${ad?`<div class="box"><b>Backup</b><p style="font-size:13px;color:var(--mut)">Data cloud (Firebase) mein save hota hai aur har device par milta hai. Phir bhi kabhi kabhi backup download kar lein.</p><button class="btn g2 w" onclick="backup()">Backup download karein</button><label class="btn g2 w" style="color:var(--ink)">Backup wapis lagayein<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div>`:''}
+${ad?`<div class="box"><b>Backup</b><p style="font-size:13px;color:var(--mut)">Data cloud (Firebase) mein save hota hai aur har device par milta hai. Phir bhi kabhi kabhi backup download kar lein.</p><div class="tbar" style="justify-content:flex-start"><button class="tb" onclick="backup()">${ICO.dl}Backup download</button><label class="tb">${ICO.up}Backup restore<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div></div>`:''}
 <button class="btn dg w" onclick="logout()">Logout karein</button>`}
 function renStatus(i){const o=D.statuses[i],n=prompt('Is status ka naya naam',o.n);if(!n||n==o.n)return;D.shops.forEach(s=>{if(s.status==o.n){s.status=n;persist(s)}});o.n=n;saveSet();render()}
 function addStatus(){const n=prompt('Naye status ka naam');if(!n)return;const c=prompt('Rang: b (neela), y (peela), g (hara), r (laal), o (orange)','b');D.statuses.push({n,c:'bygro'.includes(c)?c:'b'});saveSet();render()}
@@ -404,13 +520,16 @@ async function importRows(rows){if(rows.length<2)return toast('File mein data na
  const st=await reserveIds(out.length);out.forEach((s,i)=>s.id='S-'+String(st+i+1).padStart(3,'0'));
  await batchSet(out);toast(out.length+' dukanein import ho gayin'+(skip?' ('+skip+' skip)':''))}
 
+const NAV=[['g','Main Menu'],['home','Dashboard',ICO.home],['shops','Dukanein',ICO.shops],['visits','Visits',ICO.clip],['calls','Calls',ICO.phone],['fu','Follow-ups',ICO.clock],['search','Search',ICO.srch],['dash','Reports',ICO.dash],['g','Administration'],['staff','Staff',ICO.users],['set','Settings',ICO.set]];
+const SOON={visits:'Visits',calls:'Calls',fu:'Follow-ups',search:'Search'};
+const soon=k=>`<h2>${SOON[k]||''}</h2><div class="empty">Yeh hissa agle step mein ban raha hai.</div>`;
 /* ---------- Render ---------- */
 function render(){
  if(!ready){$('#app').innerHTML='<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Load ho raha hai...</p></div>';return}
  if(!me){$('#app').innerHTML=loginView();return}
  if(view=='shop'&&!find(cur))view='shops';
- const b=view=='home'?home():view=='shops'?shops():view=='dash'?dash():view=='set'?settings():profile(cur);
+ const b=view=='home'?home():view=='shops'?shops():view=='dash'?dash():view=='set'?settings():view=='calls'?callsPage():view=='visits'?visitsPage():view=='fu'?fuPage():view=='staff'?staffPage():view=='search'?searchPage():view=='shop'?profile(cur):soon(view);
  $('#app').innerHTML=`<header><b>Boss<i>code</i></b><span>${e(me.name)}</span></header><main>${b}</main><button class="fab np" onclick="shopForm()" aria-label="Dukan ya visit shamil karein">+</button>
-<nav class="np"><div class="nl">Boss<i>code</i></div>${[['home','Aaj',ICO.home],['shops','Dukanein',ICO.shops],['dash','Dashboard',ICO.dash],['set','Settings',ICO.set]].map(x=>`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[2]}${x[1]}</button>`).join('')}</nav>`}
+<nav class="np"><div class="nl">Boss<i>code</i></div>${NAV.filter(x=>x[0]!='staff'||me.role=='admin').map(x=>x[0]=='g'?`<div class="ng">${x[1]}</div>`:`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[2]}${x[1]}</button>`).join('')}</nav>`}
 render();
 </script></body></html>
