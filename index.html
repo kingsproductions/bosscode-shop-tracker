@@ -156,6 +156,8 @@ body.vm-stack .tw td.fbc{display:block;text-align:left;max-width:none}body.vm-st
 /* viewer (sirf dekhne wala): likhne wale saare buttons chhup jate hain */
 body.ro .fab,body.ro [onclick*="shopForm("],body.ro [onclick*="callForm("],body.ro [onclick*="visitModal("],body.ro [onclick*="delShop("],body.ro [onclick*="rmPics("],body.ro [onclick*="rmAllPics("],body.ro [onclick*="numberOld("],body.ro [onclick*="migratePics("],body.ro label:has(input[onchange*="addPicsTo"]),body.ro label:has(input[onchange*="importFile"]),body.ro label:has(input[onchange*="restore"]){display:none!important}
 .nr{display:flex;gap:8px;align-items:center;margin-top:8px}.nr input{margin:0;flex:1}
+body.ro label:has(input[type=file]),body.ro [onclick*="print("],body.ro [onclick*="backup("],body.ro [onclick*="dlPics"],body.ro [onclick*="zipAll"],body.ro [onclick*="export"]{display:none!important}
+@media print{body.ro *{display:none!important}body.ro::before{content:"Viewer ke liye print ki ijazat nahi hai";display:block;padding:40px;font-size:20px}}
 @media print{header,nav,.fab,.acts,.np{display:none!important}body{background:#fff;padding:0}.box,.row{box-shadow:none;border:1px solid #ddd}}
 </style></head><body>
 <div id="app"></div><div id="modal"></div>
@@ -211,6 +213,7 @@ const lastAct=s=>[lastV(s),lastC(s)].filter(Boolean).sort().pop();
 const lastFb=s=>{const a=[...s.visits.map(x=>({d:(x.d||'')+(x.t||''),f:x.fb})),...s.calls.map(x=>({d:(x.d||'')+(x.t||''),f:x.fb}))].filter(x=>x.f).sort((a,b)=>a.d<b.d?1:-1);return a[0]?a[0].f:''};
 const RO=()=>!!me&&me.role=='viewer';                       // viewer = sirf dekh sakta hai
 const seeAll=()=>me.role=='admin'||me.role=='viewer';        // admin aur viewer sab dukanein dekhte hain
+const ASG=(names,val)=>me.role=='admin'?S('as','Zimmedar',names.length?names:[me.name],val):`<input type="hidden" id="as" value="${e(me.name)}">`;
 const staffs=()=>D.users.filter(u=>u.role!='viewer');
 const vis=()=>D.shops.filter(s=>seeAll()||s.assigned==me.name);
 const wa=p=>{let d=String(p||'').replace(/\D/g,'');if(d[0]=='0')d='92'+d.slice(1);return'https://wa.me/'+d};
@@ -249,8 +252,8 @@ Object.assign(ICO,{
  stack:IC('<rect x="4" y="3" width="16" height="5" rx="1.5"/><rect x="4" y="10" width="16" height="5" rx="1.5"/><rect x="4" y="17" width="16" height="4" rx="1.5"/>'),
  scroll:IC('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 12h10M7 12l2-2M7 12l2 2M17 12l-2-2M17 12l-2 2"/>'),
  xls:IC('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14l3 3 3-3"/>')});
-const TB={xl:f=>`<button class="tb ib" title="Excel (CSV) export" aria-label="Excel export" onclick="${f}">${ICO.xls}</button>`,pr:`<button class="tb ib" title="Print / PDF" aria-label="Print / PDF" onclick="print()">${ICO.pr}</button>`,
- imp:`<label class="tb ib" title="Sheet (Excel / CSV) import" aria-label="Import">${ICO.up}<input type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onchange="importFile(this.files[0]);this.value=''"></label>`};
+const TB={xl:f=>RO()?'':`<button class="tb ib" title="Excel (CSV) export" aria-label="Excel export" onclick="${f}">${ICO.xls}</button>`,get pr(){return RO()?'':`<button class="tb ib" title="Print / PDF" aria-label="Print / PDF" onclick="print()">${ICO.pr}</button>`},
+ get imp(){return RO()?'':`<label class="tb ib" title="Sheet (Excel / CSV) import" aria-label="Import">${ICO.up}<input type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden onchange="importFile(this.files[0]);this.value=''"></label>`}};
 
 /* ---------- Tasveerein (har dukan ki 5 tak, alag 'pics' collection mein) ---------- */
 const PIC={},PQ={},MAXP=5;
@@ -371,7 +374,7 @@ let rt=0;function softRender(){clearTimeout(rt);rt=setTimeout(()=>{const a=docum
 function startListeners(){
  unsubs.push((seeAll()?db.collection('shops'):db.collection('shops').where('assigned','==',me.name)).onSnapshot(sn=>{D.shops=sn.docs.map(d=>norm(d.data()));softRender()},er=>toast('Data load nahi hua ('+er.code+')')));
  unsubs.push(db.doc('settings/main').onSnapshot(sn=>{if(sn.exists){const x=sn.data();if(x.statuses)D.statuses=x.statuses;if(x.stale)D.stale=x.stale;D.vno=x.vno||0;D.lists={cities:[],areas:[],rels:[],...(x.lists||{})}}else if(me.role=='admin')db.doc('settings/main').set({statuses:DEF_ST,stale:7,seq:0},{merge:true});softRender()}));
- unsubs.push(db.collection('users').onSnapshot(sn=>{D.users=sn.docs.map(d=>({...d.data(),uid:d.id}));softRender()}));
+ if(me.role=='staff')D.users=[{name:me.name,email:me.email,role:'staff',uid:me.uid}];else unsubs.push(db.collection('users').onSnapshot(sn=>{D.users=sn.docs.map(d=>({...d.data(),uid:d.id}));softRender()}));
 }
 auth.onAuthStateChanged(async u=>{
  unsubs.forEach(f=>f());unsubs=[];
@@ -492,7 +495,7 @@ function visitModal(id){if(RO())return toast('Aap sirf dekh sakte hain');modal(`
 function shopForm(id){if(RO())return toast('Aap sirf dekh sakte hain');if(!id)return wizard();const s=id?find(id):{},ed=!!id,names=staffs().map(u=>u.name);modal(`<h2>${ed?'Dukan edit karein'+(s.no?' #'+s.no:''):'Nayi dukan ki visit'}</h2>${I('n','Dukan / Boutique ka naam',s.name)}${S('ty','Category / Deal Type',['',...CATS],s.type)}${S('bz','Kaam kitna hai (Zyada / Medium / Kam)',BIZ,s.biz)}${I('ow','Malik / Contact person',s.owner)}${NUMX('op','Malik ka phone number',[s.ownerPhone,...nums(s.phones)].filter(Boolean))}${CB('ci','City',s.city,'cities')}${CB('ar','Area / market',s.area,'areas')}${I('tg','Tag / dukan number',s.tags)}
 ${T('sv','Services / Variety (dukan kya kya deti hai)',s.svc)}${I('ad','Mukammal pata ya Google Maps link',s.addr)}
 ${ed?'':'<h3>Is dafa ki visit</h3>'+visitFields()}
-<details><summary>Mazeed tafseel (zaroori nahi)</summary>${I('sn','Dukan par baithne wala: naam',s.sit)}${CB('sr','Rishta (beta, bhai, staff)',s.sitRel,'rels')}${NUMX('sp','Us ka phone',nums(s.sitPh))}${NUMX('wa','WhatsApp number',nums(s.wa))}${I('ig','Instagram (@naam)',s.ig)}${I('tt','TikTok (@naam)',s.tt)}${I('fbp','Facebook (naam ya link)',s.fbp)}${I('wb','Website',s.web)}${S('as','Zimmedar',names.length?names:[me.name],s.assigned||me.name)}
+<details><summary>Mazeed tafseel (zaroori nahi)</summary>${I('sn','Dukan par baithne wala: naam',s.sit)}${CB('sr','Rishta (beta, bhai, staff)',s.sitRel,'rels')}${NUMX('sp','Us ka phone',nums(s.sitPh))}${NUMX('wa','WhatsApp number',nums(s.wa))}${I('ig','Instagram (@naam)',s.ig)}${I('tt','TikTok (@naam)',s.tt)}${I('fbp','Facebook (naam ya link)',s.fbp)}${I('wb','Website',s.web)}${ASG(names,s.assigned||me.name)}
 <label>Dukan ki tasveerein (zyada se zyada 5)<input id="pic" type="file" accept="image/*" capture="environment" multiple></label></details><button class="btn w" onclick="saveShop('${id||''}')">Dukan save karein</button>`)}
 // tasveer chhoti (800px) ho kar banti hai, us ke neeche coordinates + tareekh/waqt chhap jata hai
 const pic=(f,loc)=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/im.width),c=document.createElement('canvas'),w=c.width=Math.round(im.width*k),h=c.height=Math.round(im.height*k),x=c.getContext('2d');x.drawImage(im,0,0,w,h);
@@ -609,7 +612,7 @@ function actRows(){const A=vis(),t=td(),wk=add(t,-6),mo=t.slice(0,7);
 const actCard=r=>gcard({on:`actModal('${encodeURIComponent(r.n)}')`,t:e(r.n),r:r.role?`<span class="bd ${r.role=='admin'?'g':'b'}">${e(r.role)}</span>`:'',s:'Akhri activity: '+(r.last||'-'),kv:[['Dukanein add',String(r.added)],['Zimmedar dukanein',String(r.assigned)],['Visits (aaj / 7 din / mahina / kul)',[r.v.td,r.v.wk,r.v.mo,r.v.all].join(' / ')],['Calls (aaj / 7 din / mahina / kul)',[r.c.td,r.c.wk,r.c.mo,r.c.all].join(' / ')],['Call uthai',String(r.got)],['Call nahi uthai',String(r.nr)]]});
 function actPage(){const R=actRows(),A=vis(),t=td(),sum=f=>R.reduce((a,r)=>a+f(r),0);
  const tbl=`<div class="tw"><table><thead><tr><th>Naam</th><th>Role</th><th>Dukanein add</th><th>Zimmedar</th><th>Visits aaj</th><th>Visits 7 din</th><th>Visits mahina</th><th>Visits kul</th><th>Calls aaj</th><th>Calls 7 din</th><th>Calls mahina</th><th>Calls kul</th><th>Call uthai</th><th>Call nahi uthai</th><th>Akhri activity</th></tr></thead><tbody>${R.map(r=>`<tr onclick="actModal('${encodeURIComponent(r.n)}')"><td><b>${e(r.n)}</b></td><td>${r.role?`<span class="bd ${r.role=='admin'?'g':'b'}">${e(r.role)}</span>`:''}</td><td>${r.added}</td><td>${r.assigned}</td><td>${r.v.td}</td><td>${r.v.wk}</td><td>${r.v.mo}</td><td>${r.v.all}</td><td>${r.c.td}</td><td>${r.c.wk}</td><td>${r.c.mo}</td><td>${r.c.all}</td><td>${r.got}</td><td>${r.nr}</td><td>${e(r.last)}</td></tr>`).join('')}</tbody></table></div>`;
- return`<div class="hrow"><h2>Staff Activity</h2><div class="tbar np">${vmBar()}</div></div>
+ return`<div class="hrow"><h2>${me.role=='staff'?'Meri Activity':'Staff Activity'}</h2><div class="tbar np">${vmBar()}</div></div>
 <p class="s" style="margin:-6px 0 12px">Kis ne kitni dukanein shamil kin, kitni visits aur calls ki. Kisi naam par dabayein to uski poori list khulti hai.${me.role=='staff'?' (Aap sirf apna data dekh sakte hain.)':''}</p>
 <div class="cards"><div class="big b"><strong>${A.length}</strong>Kul dukanein</div><div class="big b"><strong>${sum(r=>r.v.all)}</strong>Kul visits</div><div class="big y"><strong>${sum(r=>r.c.all)}</strong>Kul calls</div><div class="big g"><strong>${sum(r=>r.got)}</strong>Call uthai</div>
 <div class="big b"><strong>${sum(r=>r.v.td)}</strong>Aaj ki visits</div><div class="big y"><strong>${sum(r=>r.c.td)}</strong>Aaj ki calls</div><div class="big o"><strong>${sum(r=>r.nr)}</strong>Call nahi uthai</div><div class="big g"><strong>${R.filter(r=>r.last==t).length}</strong>Aaj active</div></div>
@@ -660,7 +663,7 @@ async function addUser(){const nm=v('nu').trim(),em=v('nn').trim(),pw=v('np');if
  }catch(er){toast(er.code=='auth/email-already-in-use'?'Yeh email pehle se mojood hai':'Staff shamil nahi hua ('+(er.code||er.message)+')')}}
 async function changePw(){const p=v('mp');if(p.length<6)return toast('Password kam az kam 6 harf ka ho');
  try{await auth.currentUser.updatePassword(p);toast('Password badal gayi')}catch(er){toast(er.code=='auth/requires-recent-login'?'Logout karke dobara login karein, phir password badlein':'Password nahi badli')}}
-const dl=(n,t,m)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
+const dl=(n,t,m)=>{if(RO())return toast('Viewer ke liye download ki ijazat nahi hai');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
 const backup=()=>dl('bosscode-backup-'+td()+'.json',JSON.stringify({statuses:D.statuses,stale:D.stale,shops:D.shops}),'application/json');
 async function restore(f){if(!f)return;
  try{const t=JSON.parse(await f.text());if(!Array.isArray(t.shops))throw 0;let mx=0;
@@ -698,11 +701,16 @@ async function importRows(rows){if(rows.length<2)return toast('File mein data na
  const st=await reserveIds(out.length),nn=await reserveNos(out.length);out.forEach((s,i)=>{s.id='S-'+String(st+i+1).padStart(3,'0');s.no=nn+i+1});
  await batchSet(out);toast(out.length+' dukanein import ho gayin'+(skip?' ('+skip+' skip)':''))}
 
+const _pr=typeof window!='undefined'&&window.print?window.print.bind(window):()=>{};
+const navOK=x=>me.role=='admin'||!(x[0]=='staff'||(me.role=='staff'&&x[0]=='dash'));
+const navLabel=x=>x[0]=='act'&&me.role=='staff'?[x[0],'Meri Activity',x[2]]:x;
 const NAV=[['g','Main Menu'],['home','Dashboard',ICO.home],['shops','Dukanein',ICO.shops],['visits','Visits',ICO.clip],['calls','Calls',ICO.phone],['fu','Follow-ups',ICO.clock],['search','Search',ICO.srch],['dash','Reports',ICO.dash],['act','Staff Activity',ICO.act],['g','Administration'],['staff','Staff',ICO.users],['set','Settings',ICO.set]];
 const SOON={visits:'Visits',calls:'Calls',fu:'Follow-ups',search:'Search'};
 const soon=k=>`<h2>${SOON[k]||''}</h2><div class="empty">Yeh hissa agle step mein ban raha hai.</div>`;
 /* ---------- Render ---------- */
-function render(){
+function render(){if(me){if(me.role!='admin'&&view=='staff')view='home';if(me.role=='staff'&&view=='dash')view='home'}
+ if(typeof window!='undefined')window.print=(me&&RO())?()=>toast('Viewer ke liye print ki ijazat nahi hai'):_pr;
+ 
  if(!ready){$('#app').innerHTML='<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Load ho raha hai...</p></div>';return}
  if(!me){$('#app').innerHTML=loginView();return}
  if(view=='shop'&&!find(cur))view='shops';
@@ -710,7 +718,7 @@ function render(){
  document.body.classList.toggle('ro',RO());document.body.classList.toggle('vm-stack',VM=='stack');document.body.classList.toggle('vm-cards',VM=='cards');
  $('#app').innerHTML=`<header><button class="hb np" onclick="toggleNav()" aria-label="Menu (Ctrl+B)" title="Menu (Ctrl+B)">${ICO.menu}</button><b>Boss<i>code</i></b><span>${e(me.name)}</span></header><main>${b}</main><button class="fab np" onclick="shopForm()" aria-label="Dukan ya visit shamil karein">+</button>
 <div id="ov" onclick="toggleNav()"></div>
-<nav class="np"><div class="nl">Boss<i>code</i></div><div class="pf"><div class="av">${e(ini(me.name))}</div><div><b>${e(me.name)}</b><small>${e(me.role||'')}${me.email?' · '+e(me.email):''}</small></div></div>${NAV.filter(x=>x[0]!='staff'||me.role=='admin').map(x=>x[0]=='g'?`<div class="ng">${x[1]}</div>`:`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[2]}${x[1]}</button>`).join('')}<div class="ng">Account</div><button onclick="go('set')">${ICO.lock}Change Password</button><button style="color:var(--r)" onclick="logout()">${ICO.out}Logout</button></nav>`}
+<nav class="np"><div class="nl">Boss<i>code</i></div><div class="pf"><div class="av">${e(ini(me.name))}</div><div><b>${e(me.name)}</b><small>${e(me.role||'')}${me.email?' · '+e(me.email):''}</small></div></div>${NAV.filter(navOK).map(navLabel).map(x=>x[0]=='g'?`<div class="ng">${x[1]}</div>`:`<button class="${view==x[0]||(view=='shop'&&x[0]=='shops')?'on':''}" onclick="go('${x[0]}')">${x[2]}${x[1]}</button>`).join('')}<div class="ng">Account</div><button onclick="go('set')">${ICO.lock}Change Password</button><button style="color:var(--r)" onclick="logout()">${ICO.out}Logout</button></nav>`}
 /* ---------- Nayi dukan: 3 step ka form ---------- */
 let WZ=1;
 const ini=n=>String(n||'?').trim().split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
@@ -719,15 +727,17 @@ function wizard(){WZ=1;const names=staffs().map(u=>u.name),P=(n,t,h)=>`<div clas
 <p class="s" style="margin:8px 0 0">Koi bhi khana zaroori nahi. Jo pata ho wo likhein, baqi khali chhor dein.</p><div class="stp"><i class="on" id="z1">1</i><u></u><i id="z2">2</i><u></u><i id="z3">3</i></div>
 <div class="wbody">${P(1,'Dukan ki Maloomat',I('n','Dukan / Boutique ka naam','')+S('ty','Category / Deal Type',['',...CATS],'')+S('bz','Kaam kitna hai (Zyada / Medium / Kam)',BIZ,'')+I('ow','Malik / Contact person','')+NUMX('op','Malik ka phone number',[])+NUMX('wa','WhatsApp number',[]))}
 ${P(2,'Jagah aur Rabta',CB('ci','City','','cities')+CB('ar','Area / market','','areas')+I('tg','Tag / dukan number','')+I('ad','Mukammal pata ya Google Maps link','')+T('sv','Services / Variety (dukan kya kya deti hai)','')+I('sn','Dukan par baithne wala: naam','')+CB('sr','Rishta (beta, bhai, staff)','','rels')+NUMX('sp','Us ka phone',[])+`<details><summary>Social media (zaroori nahi)</summary>${I('ig','Instagram (@naam)','')}${I('tt','TikTok (@naam)','')}${I('fbp','Facebook (naam ya link)','')}${I('wb','Website','')}</details>`)}
-${P(3,'Visit ki Tafseel',visitFields()+S('as','Zimmedar',names.length?names:[me.name],me.name)+'<label>Dukan ki tasveerein (zyada se zyada 5)<input id="pic" type="file" accept="image/*" capture="environment" multiple></label>')}</div>
+${P(3,'Visit ki Tafseel',visitFields()+ASG(names,me.name)+'<label>Dukan ki tasveerein (zyada se zyada 5)<input id="pic" type="file" accept="image/*" capture="environment" multiple></label>')}</div>
 <div class="wnav"><button class="btn g2" onclick="wzGo(-1)">Back</button><button class="btn" id="wzn" onclick="wzGo(1)">Next</button></div></div>`,2)}
 function wzGo(d){ if(d>0&&WZ==3)return saveShop('');if(d<0&&WZ==1)return modal();WZ+=d;
  [1,2,3].forEach(i=>{$('#wp'+i).hidden=i!=WZ;$('#z'+i).classList.toggle('on',i<=WZ)});$('#wzn').textContent=WZ==3?'Submit':'Next';$('.wbody').scrollTop=0}
 function toggleNav(){const b=document.body.classList;if(innerWidth>=900){b.toggle('nav-off');try{localStorage.setItem('bc_nav',b.contains('nav-off')?'off':'on')}catch(x){}}else b.toggle('nav-open')}
 document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.shiftKey&&String(ev.key).toLowerCase()=='b'){ev.preventDefault();toggleNav()}else if(ev.key=='Escape')document.body.classList.remove('nav-open')});
 try{if(localStorage.getItem('bc_nav')=='off')document.body.classList.add('nav-off')}catch(x){}
-function mobTables(){document.querySelectorAll('.tw table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());
+function mobTables(){if(me&&RO())document.querySelectorAll('a[href^="tel:"],a[href*="wa.me"]').forEach(a=>{if(/\b(btn|tb|qb)\b/.test(a.className)||a.closest('.pm'))a.remove();else{a.removeAttribute('href');a.removeAttribute('target');a.style.cssText='color:inherit;text-decoration:none;cursor:text'}});
+ document.querySelectorAll('.tw table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());
  t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{const l=h[i]||'';c.setAttribute('data-l',l);if(l=='#')c.classList.add('hn');else if(l=='Dukan'||l=='Naam')c.classList.add('nm');else if(l==''||l=='Actions')c.classList.add('act');else if(/feedback|Kya kaha/i.test(l))c.classList.add('fbc')}))})}
 let mt=0;if(typeof MutationObserver!='undefined')new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(mobTables,30)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('keydown',ev=>{if(me&&RO()&&(ev.ctrlKey||ev.metaKey)&&['p','s'].includes(String(ev.key).toLowerCase())){ev.preventDefault();toast('Viewer ke liye ye ijazat nahi hai')}});
 render();
 </script></body></html>
