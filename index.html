@@ -159,6 +159,19 @@ body.ro .fab,body.ro [onclick*="shopForm("],body.ro [onclick*="callForm("],body.
 body.ro label:has(input[type=file]),body.ro [onclick*="print("],body.ro [onclick*="backup("],body.ro [onclick*="dlPics"],body.ro [onclick*="zipAll"],body.ro [onclick*="export"]{display:none!important}
 @media print{body.ro *{display:none!important}body.ro::before{content:"Viewer ke liye print ki ijazat nahi hai";display:block;padding:40px;font-size:20px}}
 @media print{header,nav,.fab,.acts,.np{display:none!important}body{background:#fff;padding:0}.box,.row{box-shadow:none;border:1px solid #ddd}}
+/* --- stack table: mobile par data screen se bahar nahi jayega --- */
+.cv{display:contents}
+body.vm-stack .tw tbody{grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){body.vm-stack .tw tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1250px){body.vm-stack .tw tbody{grid-template-columns:repeat(3,minmax(0,1fr))}}
+body.vm-stack .tw tr{min-width:0;max-width:100%}
+body.vm-stack .tw td{align-items:flex-start;min-width:0}
+body.vm-stack .tw td .cv{display:block;flex:1 1 0;min-width:0;text-align:right;overflow-wrap:anywhere;word-break:break-word;white-space:normal}
+body.vm-stack .tw td .cv *{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+body.vm-stack .tw td.nm .cv{text-align:left;font-weight:700}
+body.vm-stack .tw td.fbc .cv{text-align:left}
+body.vm-stack .tw td:first-child:not(.nm):not(.act):not(.hn){padding-right:48px}
+@media(max-width:699px){body:not(.vm-stack) .tw td.nm,body:not(.vm-stack) .tw th.nm{position:sticky;left:0;z-index:2;background:#fff;box-shadow:2px 0 4px #0001;max-width:160px;white-space:normal}body:not(.vm-stack) .tw th.nm{background:#eef2f6;z-index:3}}
 body.no-add .fab,body.no-add [onclick*="shopForm()"]{display:none!important}
 body.no-edit [onclick*="shopForm('"]{display:none!important}
 body.no-del [onclick*="delShop("]{display:none!important}
@@ -290,15 +303,15 @@ async function savePics(s,files){s.pids=[...pidsOf(s)];
   await db.collection('pics').doc(id).set(o);PIC[id]=d;s.pids.push(id)}
  s.hasPic=s.pids.length>0;delete s.pic}
 async function addPicsTo(id,fl){const arr=[...fl],s=find(id);if(!s||!arr.length||!can('pic'))return;toast('Tasveer upload ho rahi hai...');
- try{await savePics(s,arr);await persist(s);render();toast('Tasveer shamil ho gayi')}catch(er){toast('Tasveer save nahi hui ('+(er.code||er.message)+'). Firestore rules mein pics ki ijazat dein')}}
+ try{await savePics(s,arr);await persist(s);audit('Tasveer shamil',s.name+' ('+arr.length+')');render();toast('Tasveer shamil ho gayi')}catch(er){toast('Tasveer save nahi hui ('+(er.code||er.message)+'). Firestore rules mein pics ki ijazat dein')}}
 const safe=t=>String(t||'dukan').replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_').slice(0,60)||'dukan';
 const fname=(s,i)=>safe(s.name)+'_'+(s.no||s.id)+'_'+(i+1)+'.jpg';
-async function dlPics(id){if(!can('exp'))return toast('Download ki ijazat nahi hai');const s=find(id),ids=idsOf(s);toast('Download shuru ho raha hai...');
+async function dlPics(id){if(!can('exp'))return toast('Download ki ijazat nahi hai');audit('Tasveerein download',(find(id)||{}).name);const s=find(id),ids=idsOf(s);toast('Download shuru ho raha hai...');
  try{await Promise.all(ids.map(async i=>{if(!PIC[i]){const d=await db.collection('pics').doc(i).get();if(d.exists)PIC[i]=d.data().d}}));
   let k=0;for(const i of ids){if(!PIC[i])continue;const a=document.createElement('a');a.href=PIC[i];a.download=fname(s,k++);a.click();await new Promise(r=>setTimeout(r,400))}
  }catch(er){toast('Download nahi hua ('+(er.code||er.message)+')')}}
 const loadZip=()=>window.JSZip?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=()=>no(new Error('ZIP library load nahi hui'));document.head.appendChild(s)});
-async function zipAll(){toast('ZIP tayyar ho raha hai, thora intezar karein...');
+async function zipAll(){toast('ZIP tayyar ho raha hai, thora intezar karein...');audit('Saari tasveerein ZIP','');
  try{await loadZip();const sn=await db.collection('pics').get(),m={};sn.docs.forEach(d=>m[d.id]=d.data().d);const z=new JSZip();let n=0;
   D.shops.forEach(s=>{if(s.pic)m[s.id]=s.pic;const ids=idsOf(s).filter(i=>m[i]);if(!ids.length)return;const f=z.folder(safe(s.name)+'_'+(s.no||s.id));ids.forEach((i,k)=>{f.file(fname(s,k),m[i].split(',')[1],{base64:true});n++})});
   if(!n)return toast('Koi tasveer nahi mili');
@@ -306,7 +319,7 @@ async function zipAll(){toast('ZIP tayyar ho raha hai, thora intezar karein...')
  }catch(er){toast('ZIP nahi bani ('+(er.code||er.message)+')')}}
 async function rmPics(id){if(me.role!='admin')return;const s=find(id);
  if(!confirm('Kya aap ne is dukan ki tasveerein download kar li hain?\nOK dabane par ye database se hat jayengi aur wapis nahi aayengi.'))return;
- try{for(const i of idsOf(s)){await db.collection('pics').doc(i).delete();delete PIC[i]}s.pids=[];s.hasPic=false;delete s.pic;await persist(s);render();toast('Tasveerein hata di gayin')}catch(er){toast('Nahi hua ('+(er.code||er.message)+')')}}
+ try{for(const i of idsOf(s)){await db.collection('pics').doc(i).delete();delete PIC[i]}s.pids=[];s.hasPic=false;delete s.pic;await persist(s);audit('Tasveerein hata di',s.name);render();toast('Tasveerein hata di gayin')}catch(er){toast('Nahi hua ('+(er.code||er.message)+')')}}
 async function rmAllPics(){if(me.role!='admin')return;
  if(!confirm('Kya aap ne SAB dukanon ki tasveerein ZIP mein download kar li hain?\nOK dabane par saari tasveerein database se hat jayengi aur wapis nahi aayengi.'))return;
  try{const sn=await db.collection('pics').get();for(let i=0;i<sn.docs.length;i+=400){const b=db.batch();sn.docs.slice(i,i+400).forEach(d=>b.delete(d.ref));await b.commit()}
@@ -389,7 +402,7 @@ const persist=s=>RO()?Promise.resolve(toast('Aap sirf dekh sakte hain')):(async(
  nv.forEach(x=>h.v.add(j(x)));nc.forEach(x=>h.c.add(j(x)));h.k=Object.keys(clean(s));
  if(!s._h)Object.defineProperty(s,'_h',{value:h,writable:true,enumerable:false,configurable:true})
 }catch(er){toast('Save nahi hua ('+(er.code||er.message)+')')}})();
-const audit=(act,what)=>{if(!me)return;db.collection('audit').add({t:td()+' '+new Date().toTimeString().slice(0,5),by:me.name,act,what:String(what||'')}).catch(()=>{})}; // kis ne kya badla
+let AUDW=0;const audit=(act,what)=>{if(!me)return;db.collection('audit').add({t:td()+' '+new Date().toTimeString().slice(0,5),by:me.name,act,what:String(what||'')}).catch(er=>{if(!AUDW&&me&&me.role=='admin'){AUDW=1;toast('Audit log save nahi ho raha ('+(er.code||er.message)+'). Firestore rules mein "audit" ki ijazat dein.')}})}; // kis ne kya badla
 const saveSet=()=>db.doc('settings/main').set({statuses:D.statuses,stale:D.stale},{merge:true}).catch(er=>toast('Save nahi hua ('+(er.code||er.message)+')')); // statuses aur settings save
 const reserveIds=n=>{const ref=db.doc('settings/main');return db.runTransaction(async t=>{const d=await t.get(ref);const s=(d.exists&&d.data().seq)||0;t.set(ref,{seq:s+n},{merge:true});return s})}; // naye IDs (S-001...) ka counter
 const nextId=async()=>'S-'+String((await reserveIds(1))+1).padStart(3,'0');
@@ -401,12 +414,12 @@ async function doLogin(){const em=v('lu').trim(),pw=v('lp');if(!em||!pw)return t
  try{await auth.signInWithEmailAndPassword(em,pw)}catch(er){toast('Email ya password ghalat hai')}}
 async function resetPw(){const em=v('lu').trim();if(!em)return toast('Pehle apni email likhein');
  try{await auth.sendPasswordResetEmail(em);toast('Password badalne ka link email par bhej diya')}catch(er){toast('Email nahi bheji ja saki')}}
-function logout(){auth.signOut()}
+let LG=0;function logout(){audit('Logout','');LG=0;setTimeout(()=>auth.signOut(),400)}
 
 /* ===== FIREBASE 4: Live data (kisi bhi device par badlav foran nazar aata hai) ===== */
 let rt=0;function softRender(){clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement;if(me&&a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)&&$('#app').contains(a))return;render()},120)}
 function startListeners(){
- PKEY=pk(me);
+ PKEY=pk(me);if(!LG){LG=1;audit('Login','')}
  unsubs.push(db.doc('users/'+me.uid).onSnapshot(sn=>{if(!sn.exists)return;const p=sn.data();
   if(p.active===false){toast('Aap ka account inactive kar diya gaya hai');auth.signOut();return}
   if(pk(p)==PKEY)return;
@@ -542,7 +555,7 @@ ${T('vf','Dukandaar ne kya kaha? (Feedback / raaye)')}${T('vn','Notes')}${S('vr'
 const setAsk=()=>$('#vx').value=add(td(),ASK[v('va')]);
 function applyVisit(s){const n=new Date();s.visits.unshift({d:td(),t:n.toTimeString().slice(0,5),met:v('vm'),demo:v('vd'),prod:v('vp'),price:v('vpr'),ask:v('va'),lv:v('vl'),fb:v('vf'),notes:v('vn'),next:v('vx'),by:me.name});
  s.status=v('vs');s.interest=v('vl');s.next=v('vx');if(isLost(s.status))s.reason=v('vr')}
-function visitModal(id){if(RO())return toast('Aap sirf dekh sakte hain');if(!can('visit'))return toast('Visit likhne ki ijazat nahi hai');modal(`<h2>Visit shamil karein</h2>${visitFields(find(id))}<button class="btn w" onclick="applyVisit(find('${id}'));persist(find('${id}'));modal();render();toast('Visit save ho gayi')">Visit save karein</button>`)}
+function visitModal(id){if(RO())return toast('Aap sirf dekh sakte hain');if(!can('visit'))return toast('Visit likhne ki ijazat nahi hai');modal(`<h2>Visit shamil karein</h2>${visitFields(find(id))}<button class="btn w" onclick="applyVisit(find('${id}'));persist(find('${id}'));audit('Visit shamil',find('${id}').name+' - '+find('${id}').status);modal();render();toast('Visit save ho gayi')">Visit save karein</button>`)}
 function shopForm(id){if(RO())return toast('Aap sirf dekh sakte hain');if(id?!can('edit'):!can('add'))return toast('Is kaam ki ijazat nahi hai');if(!id)return wizard();const s=id?find(id):{},ed=!!id,names=staffs().map(u=>u.name);modal(`<h2>${ed?'Dukan edit karein'+(s.no?' #'+s.no:''):'Nayi dukan ki visit'}</h2>${I('n','Dukan / Boutique ka naam',s.name)}${S('ty','Category / Deal Type',['',...CATS],s.type)}${S('bz','Kaam kitna hai (Zyada / Medium / Kam)',BIZ,s.biz)}${I('ow','Malik / Contact person',s.owner)}${NUMX('op','Malik ka phone number',[s.ownerPhone,...nums(s.phones)].filter(Boolean))}${CB('ci','City',s.city,'cities')}${CB('ar','Area / market',s.area,'areas')}${I('tg','Tag / dukan number',s.tags)}
 ${T('sv','Services / Variety (dukan kya kya deti hai)',s.svc)}${I('ad','Mukammal pata ya Google Maps link',s.addr)}
 ${ed?'':'<h3>Is dafa ki visit</h3>'+visitFields()}
@@ -566,18 +579,19 @@ async function saveShop(id){joinNums();const gi=i=>document.getElementById(i),an
   const s=id?find(id):{id:sid,no,visits:[],calls:[],added:td(),by:me.name,status:'Nayi Visit',interest:'Warm'};
   if(!s)return;
   const ps=parsePh(v('op'));
+  const FK=['name','type','biz','owner','ownerPhone','phones','city','area','tags','svc','addr','sit','sitRel','sitPh','wa','ig','tt','fbp','web','assigned'],old0={};FK.forEach(k=>old0[k]=s[k]);
   Object.assign(s,{name:n,type:v('ty'),biz:v('bz'),owner:v('ow'),ownerPhone:ps[0]||'',phones:ps.slice(1).join(', '),city:canon('cities',v('ci')),area:canon('areas',v('ar')),tags:v('tg'),svc:v('sv'),addr:v('ad'),sit:v('sn'),sitRel:canon('rels',v('sr')),sitPh:v('sp'),wa:v('wa'),ig:v('ig'),tt:v('tt'),fbp:v('fbp'),web:v('wb'),assigned:v('as')});
   addOpt('cities',s.city);addOpt('areas',s.area);addOpt('rels',s.sitRel);
   if(fl.length){try{await savePics(s,fl)}catch(er){toast('Tasveer save nahi hui ('+(er.code||er.message)+'). Firestore rules mein pics ki ijazat dein')}}
   if(!id){applyVisit(s);D.shops.push(s)}
-  await persist(s);modal();go('shop',s.id)
+  await persist(s);{const ch=FK.filter(k=>String(old0[k]||'')!=String(s[k]||''));audit(id?'Dukan edit':'Dukan shamil',s.name+(id?(ch.length?' ['+ch.join(', ')+']':' (koi tabdeeli nahi)'):' (#'+(s.no||s.id)+')'))}modal();go('shop',s.id)
  }catch(er){toast('Save nahi hua ('+(er.code||er.message)+'). Internet check karein.')}finally{saving=false}}
 function callForm(id,pre){if(RO())return toast('Aap sirf dekh sakte hain');if(!can('call'))return toast('Call likhne ki ijazat nahi hai');const s=find(id),sts=D.statuses.map(x=>x.n),no=pre=='no';modal(`<h2>${no?'Call nahi uthai':pre=='got'?'Call uthai':'Call likhein'}: ${e(s.name)}</h2>${I('cw','Call kis ne uthai?',no?'':s.owner)}${S('co','Natija (Outcome)',OUT,no?OUT[1]:OUT[0],'onOut()')}${T('cf','Dukandaar ne kya kaha? (Feedback / raaye)')}${T('cn','Notes')}
 ${I('cx','Agli follow-up ki tareekh',no?add(td(),1):(s.next&&s.next>=td()?s.next:add(td(),1)),'date')}${S('cs','Call ke baad status',sts,no?'Call nahi uthai':s.status)}${S('cr','Wajah (sirf agar Dilchaspi nahi)',REAS)}<button class="btn w" onclick="saveCall('${id}')">Call save karein</button>`)}
 function onOut(){if(v('co')==OUT[1]){$('#cs').value='Call nahi uthai';$('#cx').value=add(td(),1)}}
 function saveCall(id){const s=find(id);s.calls.unshift({d:td(),t:new Date().toTimeString().slice(0,5),who:v('cw'),out:v('co'),fb:v('cf'),notes:v('cn'),next:v('cx'),by:me.name});
  if(v('co')==OUT[0])s.callSt='Received';else if(v('co')==OUT[1])s.callSt='Not Received';
- s.status=v('cs');s.next=v('cx');if(isLost(s.status))s.reason=v('cr');persist(s);modal();render();toast('Call save ho gayi')}
+ s.status=v('cs');s.next=v('cx');if(isLost(s.status))s.reason=v('cr');persist(s);audit('Call shamil',s.name+' - '+s.status);modal();render();toast('Call save ho gayi')}
 
 /* ---------- Calls module ---------- */
 let CF={q:'',r:'all',o:'',st:'',from:'',to:''};
@@ -686,7 +700,7 @@ async function toggleActive(id){const u=UU(id);if(!u||u.role=='admin')return;con
  try{await db.doc('users/'+id).set({active:on},{merge:true});audit(on?'User active':'User inactive',u.name);modal();toast(on?'Active ho gaya':'Inactive ho gaya')}catch(er){toast('Nahi hua ('+(er.code||er.message)+')')}}
 async function deleteUser(id){const u=UU(id);if(!u||u.role=='admin')return;
  if(D.shops.some(s=>s.assigned==u.name))return toast('Pehle is ki dukanein kisi doosre staff ko transfer karein');
- if(!confirm(u.name+' ko delete karein? Iske baad wo app mein dakhil nahi ho sakega.'))return;
+ if(!confirm(u.name+' ko delete karein? App mein dakhil nahi ho sakega. (Is ka login Firebase mein bacha rahega, isi email par dobara user banane ke liye purani password chahiye hogi. Behtar hai ke aam taur par Inactive karein.)'))return;
  try{await db.doc('users/'+id).delete();audit('User delete',u.name);modal();toast('Delete ho gaya')}catch(er){toast('Delete nahi hua ('+(er.code||er.message)+')')}}
 
 const staffPage=()=>me.role!='admin'?'<div class="empty">Yeh page sirf admin ke liye hai.</div>':`<div class="hrow"><h2>Staff</h2><div class="tbar np">${vmBar()}</div></div>
@@ -737,31 +751,39 @@ function dash(){const A=vis(),n=td(),wk=add(n,-6),mo=n.slice(0,7),calls=A.flatMa
 /* ---------- Settings ---------- */
 function settings(){const ad=me.role=='admin';return`<h2>Settings</h2><div class="box"><b>Dikhane ka andaaz (is device par)</b>${vmBar()}</div>${ad?`<div class="box"><b>Status</b>${D.statuses.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><span class="bd ${x.c}">${e(x.n)}</span><button class="btn g2" style="padding:6px 12px" onclick="renStatus(${i})">Naam badlein</button></div>`).join('')}
 <button class="btn g2 w" onclick="addStatus()">Naya status</button></div>
-<div class="box">${I('sd','Itne din activity na ho to "Purani" dikhayein',D.stale,'number')}<button class="btn g2 w" onclick="D.stale=+v('sd')||7;saveSet();toast('Save ho gaya')">Save karein</button></div>`:''}
+<div class="box">${I('sd','Itne din activity na ho to "Purani" dikhayein',D.stale,'number')}<button class="btn g2 w" onclick="D.stale=+v('sd')||7;saveSet();audit('Setting badli','Purani dukan ke din: '+D.stale);toast('Save ho gaya')">Save karein</button></div>`:''}
 ${RO()?'':`<div class="box"><b>Meri password</b>${I('mp','Nayi password (kam az kam 6 harf)')}<button class="btn g2 w" onclick="changePw()">Password badlein</button></div>`}
 ${ad?binBox():''}
 ${ad?`<div class="box"><b>Backup</b><div class="tbar" style="justify-content:flex-start"><button class="tb" onclick="backup()">${ICO.dl}Backup download</button><label class="tb">${ICO.up}Backup restore<input type="file" accept=".json" hidden onchange="restore(this.files[0])"></label></div></div>`:''}
 ${ad?`<div class="box"><b>App tez karein</b><button class="tb" onclick="migratePics()">${ICO.up}Tasveerein alag karein</button></div>`:''}
 ${ad?`<div class="box"><b>Tasveerein (laptop par)</b><div class="tbar" style="justify-content:flex-start"><button class="tb pri" onclick="zipAll()">${ICO.dl}Sab tasveerein ZIP</button><button class="tb" style="color:var(--r)" onclick="rmAllPics()">${ICO.tr}Database se saari tasveerein hata dein</button></div></div>
 <div class="box"><b>Dukan ke 4 digit number (#1001...)</b><button class="tb pri" onclick="numberOld()">${ICO.plus}Purani dukanon ko number dein</button></div>`:''}`}
-function renStatus(i){const o=D.statuses[i],n=prompt('Is status ka naya naam',o.n);if(!n||n==o.n)return;D.shops.forEach(s=>{if(s.status==o.n){s.status=n;persist(s)}});o.n=n;saveSet();render()}
-function addStatus(){const n=prompt('Naye status ka naam');if(!n)return;const c=prompt('Rang: b (neela), y (peela), g (hara), r (laal), o (orange)','b');const k=(prompt('Yeh status kya hai? w = dukan razi ho gayi (jeet), l = dukan ne mana kar diya (haar), khali = aam status','')||'').toLowerCase();D.statuses.push({n,c:'bygro'.includes(c)?c:'b',...(k=='w'?{k:'won',x:1}:k=='l'?{k:'lost',x:1}:{})});saveSet();render()}
+function renStatus(i){const o=D.statuses[i],n=prompt('Is status ka naya naam',o.n);if(!n||n==o.n)return;D.shops.forEach(s=>{if(s.status==o.n){s.status=n;persist(s)}});audit('Status rename',o.n+' -> '+n);o.n=n;saveSet();render()}
+function addStatus(){const n=prompt('Naye status ka naam');if(!n)return;const c=prompt('Rang: b (neela), y (peela), g (hara), r (laal), o (orange)','b');const k=(prompt('Yeh status kya hai? w = dukan razi ho gayi (jeet), l = dukan ne mana kar diya (haar), khali = aam status','')||'').toLowerCase();D.statuses.push({n,c:'bygro'.includes(c)?c:'b',...(k=='w'?{k:'won',x:1}:k=='l'?{k:'lost',x:1}:{})});saveSet();audit('Status shamil',n);render()}
 async function addUser(){if(!me||me.role!='admin')return toast('Sirf admin staff shamil kar sakta hai');const nm=v('nu').trim(),em=v('nn').trim(),pw=v('np');if(!nm||!em||pw.length<6)return toast('Naam, email aur 6+ harf ki password likhein');
  try{ // nayi account ek alag (second) app se banti hai, taake admin logout na ho
   const app2=firebase.apps.find(a=>a.name=='second')||firebase.initializeApp(firebaseConfig,'second');
   const cr=await app2.auth().createUserWithEmailAndPassword(em,pw);
   await db.doc('users/'+cr.user.uid).set({name:nm,email:em,role:v('nrole')=='Viewer'?'viewer':'staff',active:true,createdAt:td()});
   await app2.auth().signOut();audit('User shamil',nm+' ('+em+')');toast('Staff shamil ho gaya');render()
- }catch(er){toast(er.code=='auth/email-already-in-use'?'Yeh email pehle se mojood hai':'Staff shamil nahi hua ('+(er.code||er.message)+')')}}
+ }catch(er){
+  if(er.code=='auth/email-already-in-use'){ // purana delete kiya hua user: uska login Firebase mein bacha hota hai, sirf app ka access gaya tha
+   try{const app2=firebase.apps.find(a=>a.name=='second'),cr=await app2.auth().signInWithEmailAndPassword(em,pw);
+    await db.doc('users/'+cr.user.uid).set({name:nm,email:em,role:v('nrole')=='Viewer'?'viewer':'staff',active:true,createdAt:td()});
+    await app2.auth().signOut();audit('User dobara shamil',nm+' ('+em+')');toast('Staff shamil ho gaya (purana login dobara jur gaya)');render();return
+   }catch(e2){try{await firebase.apps.find(a=>a.name=='second').auth().signOut()}catch(x){}
+    return alert('Is email ka purana login Firebase mein bacha hua hai (jab user delete kiya tha to sirf app ka access gaya tha).\n\nIs ki purani password likhi password se match nahi karti.\n\nHal: Firebase Console > Authentication > Users mein is email ko delete karein, phir yahan dobara banayein. Ya wohi purani password likh dein jo pehle thi.')}
+  }
+  toast('Staff shamil nahi hua ('+(er.code||er.message)+')')}}
 async function changePw(){if(RO())return toast('Viewer password nahi badal sakta');const p=v('mp');if(p.length<6)return toast('Password kam az kam 6 harf ka ho');
  try{await auth.currentUser.updatePassword(p);toast('Password badal gayi')}catch(er){toast(er.code=='auth/requires-recent-login'?'Logout karke dobara login karein, phir password badlein':'Password nahi badli')}}
-const dl=(n,t,m)=>{if(!can('exp'))return toast('Download ki ijazat nahi hai');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click()};
+const dl=(n,t,m)=>{if(!can('exp'))return toast('Download ki ijazat nahi hai');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();audit('Export / Download',n)};
 const backup=()=>dl('bosscode-backup-'+td()+'.json',JSON.stringify({statuses:D.statuses,stale:D.stale,shops:D.shops}),'application/json');
 async function restore(f){if(!f)return;
  try{const t=JSON.parse(await f.text());if(!Array.isArray(t.shops))throw 0;let mx=0;
   await batchSet(t.shops);t.shops.forEach(s=>{mx=Math.max(mx,parseInt(String(s.id).replace(/\D/g,''))||0)});
   const cu=await db.doc('settings/main').get(),up={seq:Math.max(mx,(cu.exists&&cu.data().seq)||0)};if(t.statuses)up.statuses=t.statuses;if(t.stale)up.stale=t.stale;
-  await db.doc('settings/main').set(up,{merge:true});toast(t.shops.length+' dukanein wapis lag gayin')
+  await db.doc('settings/main').set(up,{merge:true});audit('Backup restore',t.shops.length+' dukanein');toast(t.shops.length+' dukanein wapis lag gayin')
  }catch(er){toast('Yeh sahi backup file nahi')}}
 
 /* ---------- Export (aap ki sheet jaisa) aur Import ---------- */
@@ -791,7 +813,7 @@ async function importRows(rows){if(rows.length<2)return toast('File mein data na
  if(!out.length)return toast(skip?skip+' dukanein pehle se mojood hain, naya kuch nahi mila':'Koi dukan nahi mili');
  if(!confirm(out.length+' nayi dukanein import karni hain?'+(skip?'\n('+skip+' pehle se mojood hain, wo skip hongi)':'')))return;
  const st=await reserveIds(out.length),nn=await reserveNos(out.length);out.forEach((s,i)=>{s.id='S-'+String(st+i+1).padStart(3,'0');s.no=nn+i+1});
- await batchSet(out);toast(out.length+' dukanein import ho gayin'+(skip?' ('+skip+' skip)':''))}
+ await batchSet(out);audit('Import',out.length+' dukanein'+(skip?' ('+skip+' skip)':''));toast(out.length+' dukanein import ho gayin'+(skip?' ('+skip+' skip)':''))}
 
 const _pr=typeof window!='undefined'&&window.print?window.print.bind(window):()=>{};
 const navOK=x=>x[0]=='g'||(x[0]=='staff'?me.role=='admin':modOK(x[0]));
@@ -802,7 +824,7 @@ const SOON={visits:'Visits',calls:'Calls',fu:'Follow-ups',search:'Search'};
 const soon=k=>`<h2>${SOON[k]||''}</h2><div class="empty">Yeh hissa agle step mein ban raha hai.</div>`;
 /* ---------- Render ---------- */
 function render(){if(me){const vk=view=='shop'?'shops':view;if(vk=='staff'?me.role!='admin':MK.some(m=>m[0]==vk)&&!modOK(vk))view=(MK.find(m=>modOK(m[0]))||['home'])[0]}
- if(typeof window!='undefined')window.print=(me&&!can('exp'))?()=>toast('Print ki ijazat nahi hai'):_pr;
+ if(typeof window!='undefined')window.print=(me&&!can('exp'))?()=>toast('Print ki ijazat nahi hai'):()=>{audit('Print / PDF',({home:'Dashboard',shops:'Dukanein',shop:'Dukan ka profile',dash:'Reports',calls:'Calls',visits:'Visits',fu:'Follow-ups',act:'Activity',staff:'Staff',set:'Settings',search:'Search'})[view]||view);_pr()};
  
  if(!ready){$('#app').innerHTML='<div class="login"><h1>Boss<i>code</i></h1><p style="color:var(--mut)">Load ho raha hai...</p></div>';return}
  if(!me){$('#app').innerHTML=loginView();return}
@@ -829,8 +851,8 @@ document.addEventListener('keydown',ev=>{if((ev.ctrlKey||ev.metaKey)&&!ev.shiftK
 try{if(localStorage.getItem('bc_nav')=='off')document.body.classList.add('nav-off')}catch(x){}
 function mobTables(){if(me&&!can('ph')){maskNums(document.getElementById('app'));maskNums(document.getElementById('modal'))}
  if(me&&!can('ph'))document.querySelectorAll('a[href^="tel:"],a[href*="wa.me"]').forEach(a=>{if(/\b(btn|tb|qb)\b/.test(a.className)||a.closest('.pm'))a.remove();else{a.removeAttribute('href');a.removeAttribute('target');a.style.cssText='color:inherit;text-decoration:none;cursor:text'}});
- document.querySelectorAll('.tw table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());
- t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{const l=h[i]||'';c.setAttribute('data-l',l);if(l=='#')c.classList.add('hn');else if(l=='Dukan'||l=='Naam')c.classList.add('nm');else if(l==''||l=='Actions')c.classList.add('act');else if(/feedback|Kya kaha/i.test(l))c.classList.add('fbc')}))})}
+ document.querySelectorAll('.tw table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.querySelectorAll('thead th').forEach(th=>{const l=th.textContent.trim();if(l=='Dukan'||l=='Naam')th.classList.add('nm')});
+ t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((c,i)=>{const l=h[i]||'';c.setAttribute('data-l',l);if(l=='#')c.classList.add('hn');else if(l=='Dukan'||l=='Naam')c.classList.add('nm');else if(l==''||l=='Actions')c.classList.add('act');else if(/feedback|Kya kaha/i.test(l))c.classList.add('fbc');if(c.firstChild&&!c.classList.contains('act')&&![...c.children].some(x=>x.classList.contains('cv'))){const w=document.createElement('span');w.className='cv';while(c.firstChild)w.appendChild(c.firstChild);c.appendChild(w)}}))})}
 let mt=0;if(typeof MutationObserver!='undefined')new MutationObserver(()=>{clearTimeout(mt);mt=setTimeout(mobTables,30)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('keydown',ev=>{if(me&&!can('exp')&&(ev.ctrlKey||ev.metaKey)&&['p','s'].includes(String(ev.key).toLowerCase())){ev.preventDefault();toast('Viewer ke liye ye ijazat nahi hai')}});
 render();
